@@ -1,0 +1,10 @@
+.env
+.env.local
+.DS_Store
+dist
+.vercel
+.employee-files
+node_modules
+.react-router
+build
+*.log

@@ -46,7 +46,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			pool.query("SELECT COUNT(*)::int count FROM enquiries WHERE status='new'"),
 			pool.query("SELECT COUNT(*)::int count FROM enquiries WHERE follow_up_at <= NOW() AND status NOT IN ('completed','closed')"),
 			pool.query(`SELECT ea.action,ea.details,ea.created_at,e.name AS enquiry_name,u.email AS actor_email FROM enquiry_activity ea JOIN enquiries e ON e.id=ea.enquiry_id LEFT JOIN admin_users u ON u.id=ea.actor_id ORDER BY ea.created_at DESC LIMIT 5`),
-			pool.query("SELECT id,name,service_name,status,created_at FROM enquiries WHERE status='new' ORDER BY created_at ASC LIMIT 5"),
+			pool.query("SELECT id,name,service_name,status,follow_up_at FROM enquiries WHERE status='new' ORDER BY created_at ASC LIMIT 5"),
 			pool.query("SELECT id,name,service_name,status,follow_up_at FROM enquiries WHERE follow_up_at <= NOW() AND status NOT IN ('completed','closed') ORDER BY follow_up_at ASC LIMIT 5"),
 		]);
 		const lowStockItems = await pool.query('SELECT id,sku,name,quantity,reorder_level FROM inventory_items WHERE is_active AND quantity <= reorder_level ORDER BY (reorder_level-quantity) DESC,name LIMIT 5');
@@ -65,7 +65,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 	if (path === 'inventory/suppliers') return json((await pool.query('SELECT * FROM suppliers WHERE is_active ORDER BY name')).rows);
 	if (path === 'inventory/history') return json((await pool.query(`SELECT m.*, i.sku, i.name AS item_name, u.email AS actor_email FROM stock_movements m JOIN inventory_items i ON i.id=m.item_id LEFT JOIN admin_users u ON u.id=m.actor_id ORDER BY m.created_at DESC LIMIT 300`)).rows);
 	if (path === 'inventory/orders') return json((await pool.query(`SELECT p.*,s.name supplier_name, COALESCE(json_agg(json_build_object('item_id',i.id,'sku',i.sku,'name',i.name,'quantity',pi.quantity,'unit_cost',pi.unit_cost)) FILTER (WHERE i.id IS NOT NULL),'[]') items FROM purchase_orders p JOIN suppliers s ON s.id=p.supplier_id LEFT JOIN purchase_order_items pi ON pi.purchase_order_id=p.id LEFT JOIN inventory_items i ON i.id=pi.item_id GROUP BY p.id,s.name ORDER BY p.created_at DESC`)).rows);
-	if (path === 'employees') return json((await pool.query(`SELECT e.id,e.employee_code,e.full_name,e.email,e.phone,e.job_title,e.department,e.hire_date,e.employment_status,e.notes,e.requires_government_ids,(e.aadhaar_ciphertext IS NOT NULL) has_aadhaar,(e.pan_ciphertext IS NOT NULL) has_pan,photo.id photo_document_id FROM employees e LEFT JOIN LATERAL (SELECT id FROM employee_documents WHERE employee_id=e.id AND category='photo' ORDER BY created_at DESC LIMIT 1) photo ON TRUE ORDER BY e.full_name`)).rows);
+	if (path === 'employees') return json((await pool.query(`SELECT e.id,e.employee_code,e.full_name,e.email,phone,e.job_title,e.department,e.hire_date,e.employment_status,e.notes,e.requires_government_ids,(e.aadhaar_ciphertext IS NOT NULL) has_aadhaar,(e.pan_ciphertext IS NOT NULL) has_pan,photo.id photo_document_id FROM employees e LEFT JOIN LATERAL (SELECT id FROM employee_documents WHERE employee_id=e.id AND category='photo' ORDER BY created_at DESC LIMIT 1) photo ON TRUE ORDER BY e.full_name`)).rows);
 	if (path === 'appointment-windows') return json((await pool.query(`SELECT w.id,w.starts_at,w.ends_at,w.capacity,w.is_active,w.created_at,COUNT(e.id) FILTER (WHERE e.appointment_status IN ('requested','confirmed'))::int AS reserved FROM appointment_windows w LEFT JOIN enquiries e ON e.appointment_window_id=w.id WHERE w.starts_at>NOW() GROUP BY w.id ORDER BY w.starts_at ASC LIMIT 100`)).rows);
 	if (path === 'employees/job-titles') return json((await pool.query('SELECT * FROM employee_job_titles WHERE is_active ORDER BY name')).rows);
 	if (path === 'employees/departments') return json((await pool.query('SELECT * FROM employee_departments WHERE is_active ORDER BY name')).rows);
@@ -153,8 +153,8 @@ export async function action({ request }: ActionFunctionArgs) {
 		if (id && uuid(id)) {
 			await pool.query(
 				`UPDATE services
-				 SET name = $1, description = $2, category = $3, category_summary = $4, icon = $5, ordering = $6, is_active = $7, price_amount = $8, price_type = $9
-				 WHERE id = $10`,
+					 SET name = $1, description = $2, category = $3, category_summary = $4, icon = $5, ordering = $6, is_active = $7, price_amount = $8, price_type = $9
+					 WHERE id = $10`,
 				[name, description, category || 'Other', category_summary || null, icon || 'camera', ordering || 0, is_active ?? true, price_amount || null, price_type || 'unlisted', id]
 			);
 			return Response.json({ success: true }, { headers: noStore });
@@ -166,6 +166,67 @@ export async function action({ request }: ActionFunctionArgs) {
 			);
 			return Response.json({ success: true, id: res.rows[0].id }, { headers: noStore });
 		}
+	}
+
+	if (path === 'employees/upsert') {
+		const body = await request.json().catch(() => ({}));
+		const { id, employee_code, full_name, email, phone, job_title, department, hire_date, employment_status, notes, requires_government_ids } = body;
+		if (!nonempty(full_name, 120)) return fail('Enter a valid full name.');
+		if (!nonempty(job_title, 120)) return fail('Enter a valid job title.');
+
+		if (id && uuid(id)) {
+			await pool.query(
+				`UPDATE employees
+					 SET employee_code = $1, full_name = $2, email = $3, phone = $4, job_title = $5, department = $6, hire_date = $7, employment_status = $8, notes = $9, updated_at = NOW()
+					 WHERE id = $10`,
+				[employee_code || null, full_name, email || null, phone || null, job_title, department || null, hire_date || null, employment_status || 'active', notes || null, id]
+			);
+			return Response.json({ success: true }, { headers: noStore });
+		} else {
+			const res = await pool.query(
+				`INSERT INTO employees (employee_code, full_name, email, phone, job_title, department, hire_date, employment_status, notes, requires_government_ids)
+				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+				[employee_code || null, full_name, email || null, phone || null, job_title, department || null, hire_date || null, employment_status || 'active', notes || null, requires_government_ids || false]
+			);
+			return Response.json({ success: true, id: res.rows[0].id }, { headers: noStore });
+		}
+	}
+
+	if (path === 'employees/status') {
+		const body = await request.json().catch(() => ({}));
+		const { id, employment_status } = body;
+		if (!uuid(id)) return fail('Invalid employee id.');
+		if (!['active', 'inactive'].includes(employment_status)) return fail('Invalid status.');
+		await pool.query('UPDATE employees SET employment_status = $1, updated_at = NOW() WHERE id = $2', [employment_status, id]);
+		return Response.json({ success: true }, { headers: noStore });
+	}
+
+	if (path === 'settings/save') {
+		const body = await request.json().catch(() => ({}));
+		const { key, value } = body;
+		if (!nonempty(key, 100)) return fail('Invalid setting key.');
+		await pool.query(
+			`INSERT INTO site_settings (key, value) VALUES ($1, $2)
+			 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+			[key, typeof value === 'string' ? value : '']
+		);
+		return Response.json({ success: true }, { headers: noStore });
+	}
+
+	if (path === 'enquiries/delete') {
+		const body = await request.json().catch(() => ({}));
+		const { id } = body;
+		if (!uuid(id)) return fail('Invalid enquiry id.');
+		await pool.query('DELETE FROM enquiries WHERE id = $1', [id]);
+		return Response.json({ success: true }, { headers: noStore });
+	}
+
+	if (path === 'enquiries/update') {
+		const body = await request.json().catch(() => ({}));
+		const { id, status, assigned_to, follow_up_at } = body;
+		if (!uuid(id)) return fail('Invalid enquiry id.');
+		await pool.query('UPDATE enquiries SET status=$1, assigned_to=$2, follow_up_at=$3 WHERE id=$4', [status, assigned_to || null, follow_up_at || null, id]);
+		return Response.json({ success: true }, { headers: noStore });
 	}
 
 	if (path === 'services/delete') {

@@ -7,11 +7,12 @@ import { InventoryManager } from './inventory-manager';
 import { EmployeesManager } from './employees-manager';
 import { HeroImagesManager } from './hero-images-manager';
 import { AdminOverview } from './overview';
+import { AdminManager } from './admin-manager';
 import { SecurityCard } from './security-card';
 import { SystemHealth } from './system-health';
 import { OrdersManager } from './orders-manager';
 
-type Tab = 'overview' | 'services' | 'orders' | 'inventory' | 'employees' | 'enquiries' | 'content' | 'hero-images' | 'security' | 'health';
+type Tab = 'overview' | 'services' | 'orders' | 'inventory' | 'employees' | 'enquiries' | 'content' | 'hero-images' | 'security' | 'health' | 'admins';
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
 	{ id: 'overview', label: 'Overview', icon: Gauge },
@@ -24,6 +25,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
 	{ id: 'hero-images', label: 'Hero Images', icon: ImageIcon },
 	{ id: 'security', label: 'Security & authorization', icon: ShieldCheck },
 	{ id: 'health', label: 'System health', icon: Activity },
+	{ id: 'admins', label: 'Admins', icon: UsersRound },
 ];
 
 interface AdminPanelProps {
@@ -98,6 +100,7 @@ export function AdminPanel({ user }: AdminPanelProps) {
 							<SecurityCard />
 						</div>
 					)}
+					{tab === 'admins' && <AdminManager />}
 				</div>
 			</div>
 		</div>

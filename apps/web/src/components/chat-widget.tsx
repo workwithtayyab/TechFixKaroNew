@@ -27,16 +27,20 @@ export function ChatWidget({ customerName, customerEmail }: ChatWidgetProps) {
 	const [isLoading, setIsLoading] = useState(false);
 	// SSR-safe default: first render assumes "open" (the common case for a new
 	// visitor); the mount effect below corrects it from sessionStorage.
-	const [isOpen, setIsOpen] = useState(true);
+	const [isOpen, setIsOpen] = useState(false);
 	const inputRef = useRef<HTMLTextAreaElement>(null);
 	const bottomRef = useRef<HTMLDivElement>(null);
 
 	// Restore the visitor's remembered open/closed state (client-only).
+	// On first visit, keep it closed (user must click to open).
+	// Only open if sessionStorage explicitly says '1' (previously opened).
 	useEffect(() => {
 		try {
-			setIsOpen(sessionStorage.getItem('tfk-chat-open') !== '0');
+			const stored = sessionStorage.getItem('tfk-chat-open');
+			// null = first visit (keep closed), '1' = was open, '0' = was closed
+			setIsOpen(stored === '1');
 		} catch {
-			setIsOpen(true);
+			setIsOpen(false);
 		}
 	}, []);
 

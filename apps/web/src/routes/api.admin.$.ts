@@ -8,6 +8,7 @@ import { allowedEmployeeFileType, deleteEmployeeFile, employeeFileStorageName, l
 import { allowedHeroImageType, deleteHeroFile, heroFileMimeType, heroImageMaxBytes, heroImageStorageName, loadHeroFile, saveHeroFile } from '../../hero-files.js';
 import { readFormData } from '@/lib/api.server';
 import { notifyCustomerQuote } from '@/lib/enquiry-notifications.server';
+import argon2 from 'argon2';
 
 const noStore = { 'Cache-Control': 'no-store' };
 async function checkAdmin(request: Request) {
@@ -31,7 +32,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 	if (path === 'enquiries') {
 		const [items, admins] = await Promise.all([
 			pool.query(`SELECT e.*, a.email AS assigned_email, aw.starts_at AS visit_starts_at,aw.ends_at AS visit_ends_at, COALESCE((SELECT json_agg(json_build_object('action',ea.action,'details',ea.details,'created_at',ea.created_at,'actor_email',actor.email) ORDER BY ea.created_at DESC) FROM enquiry_activity ea LEFT JOIN admin_users actor ON actor.id=ea.actor_id WHERE ea.enquiry_id=e.id),'[]'::json) AS activity FROM enquiries e LEFT JOIN admin_users a ON a.id=e.assigned_to LEFT JOIN appointment_windows aw ON aw.id=e.appointment_window_id ORDER BY e.created_at DESC`),
-			pool.query("SELECT id,email FROM admin_users WHERE role='admin' ORDER BY email"),
+			pool.query("SELECT id,email,role,created_at FROM admin_users WHERE role='admin' ORDER BY email"),
 		]);
 		return Response.json({items: items.rows, admins: admins.rows}, {headers: noStore});
 	}
@@ -61,10 +62,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
 		const rows = (await pool.query('SELECT totp_enabled FROM admin_users WHERE id=$1', [user.id])).rows;
 		return Response.json({ enabled: Boolean(rows[0]?.totp_enabled) }, { headers: noStore });
 	}
-	if (path === 'inventory') return json((await pool.query(`SELECT i.*, s.name AS supplier_name FROM inventory_items i LEFT JOIN suppliers s ON s.id=i.supplier_id WHERE i.is_active ORDER BY i.name`)).rows);
-	if (path === 'inventory/suppliers') return json((await pool.query('SELECT * FROM suppliers WHERE is_active ORDER BY name')).rows);
-	if (path === 'inventory/history') return json((await pool.query(`SELECT m.*, i.sku, i.name AS item_name, u.email AS actor_email FROM stock_movements m JOIN inventory_items i ON i.id=m.item_id LEFT JOIN admin_users u ON u.id=m.actor_id ORDER BY m.created_at DESC LIMIT 300`)).rows);
-	if (path === 'inventory/orders') return json((await pool.query(`SELECT p.*,s.name supplier_name, COALESCE(json_agg(json_build_object('item_id',i.id,'sku',i.sku,'name',i.name,'quantity',pi.quantity,'unit_cost',pi.unit_cost)) FILTER (WHERE i.id IS NOT NULL),'[]') items FROM purchase_orders p JOIN suppliers s ON s.id=p.supplier_id LEFT JOIN purchase_order_items pi ON pi.purchase_order_id=p.id LEFT JOIN inventory_items i ON i.id=pi.item_id GROUP BY p.id,s.name ORDER BY p.created_at DESC`)).rows);
+	// Inventory loader routes are commented out while inventory management is disabled
+	// if (path === 'inventory') return json((await pool.query(`SELECT i.*, s.name AS supplier_name FROM inventory_items i LEFT JOIN suppliers s ON s.id=i.supplier_id WHERE i.is_active ORDER BY i.name`)).rows);
+	// if (path === 'inventory/suppliers') return json((await pool.query('SELECT * FROM suppliers WHERE is_active ORDER BY name')).rows);
+	// if (path === 'inventory/history') return json((await pool.query(`SELECT m.*, i.sku, i.name AS item_name, u.email AS actor_email FROM stock_movements m JOIN inventory_items i ON i.id=m.item_id LEFT JOIN admin_users u ON u.id=m.actor_id ORDER BY m.created_at DESC LIMIT 300`)).rows);
+	// if (path === 'inventory/orders') return json((await pool.query(`SELECT p.*,s.name supplier_name, COALESCE(json_agg(json_build_object('item_id',i.id,'sku',i.sku,'name',i.name,'quantity',pi.quantity,'unit_cost',pi.unit_cost)) FILTER (WHERE i.id IS NOT NULL),'[]' items FROM purchase_orders p JOIN suppliers s ON s.id=p.supplier_id LEFT JOIN purchase_order_items pi ON pi.purchase_order_id=p.id LEFT JOIN inventory_items i ON i.id=pi.item_id GROUP BY p.id,s.name ORDER BY p.created_at DESC`)).rows);
 	if (path === 'employees') return json((await pool.query(`SELECT e.id,e.employee_code,e.full_name,e.email,phone,e.job_title,e.department,e.hire_date,e.employment_status,e.notes,e.requires_government_ids,(e.aadhaar_ciphertext IS NOT NULL) has_aadhaar,(e.pan_ciphertext IS NOT NULL) has_pan,photo.id photo_document_id FROM employees e LEFT JOIN LATERAL (SELECT id FROM employee_documents WHERE employee_id=e.id AND category='photo' ORDER BY created_at DESC LIMIT 1) photo ON TRUE ORDER BY e.full_name`)).rows);
 	if (path === 'appointment-windows') return json((await pool.query(`SELECT w.id,w.starts_at,w.ends_at,w.capacity,w.is_active,w.created_at,COUNT(e.id) FILTER (WHERE e.appointment_status IN ('requested','confirmed'))::int AS reserved FROM appointment_windows w LEFT JOIN enquiries e ON e.appointment_window_id=w.id WHERE w.starts_at>NOW() GROUP BY w.id ORDER BY w.starts_at ASC LIMIT 100`)).rows);
 	if (path === 'employees/job-titles') return json((await pool.query('SELECT * FROM employee_job_titles WHERE is_active ORDER BY name')).rows);
@@ -153,8 +155,8 @@ export async function action({ request }: ActionFunctionArgs) {
 		if (id && uuid(id)) {
 			await pool.query(
 				`UPDATE services
-					 SET name = $1, description = $2, category = $3, category_summary = $4, icon = $5, ordering = $6, is_active = $7, price_amount = $8, price_type = $9
-					 WHERE id = $10`,
+				 SET name = $1, description = $2, category = $3, category_summary = $4, icon = $5, ordering = $6, is_active = $7, price_amount = $8, price_type = $9
+				 WHERE id = $10`,
 				[name, description, category || 'Other', category_summary || null, icon || 'camera', ordering || 0, is_active ?? true, price_amount || null, price_type || 'unlisted', id]
 			);
 			return Response.json({ success: true }, { headers: noStore });
@@ -177,8 +179,8 @@ export async function action({ request }: ActionFunctionArgs) {
 		if (id && uuid(id)) {
 			await pool.query(
 				`UPDATE employees
-					 SET employee_code = $1, full_name = $2, email = $3, phone = $4, job_title = $5, department = $6, hire_date = $7, employment_status = $8, notes = $9, updated_at = NOW()
-					 WHERE id = $10`,
+				 SET employee_code = $1, full_name = $2, email = $3, phone = $4, job_title = $5, department = $6, hire_date = $7, employment_status = $8, notes = $9, updated_at = NOW()
+				 WHERE id = $10`,
 				[employee_code || null, full_name, email || null, phone || null, job_title, department || null, hire_date || null, employment_status || 'active', notes || null, id]
 			);
 			return Response.json({ success: true }, { headers: noStore });
@@ -235,6 +237,37 @@ export async function action({ request }: ActionFunctionArgs) {
 		if (!uuid(id)) return fail('Invalid service id');
 		await pool.query('DELETE FROM services WHERE id = $1', [id]);
 		return Response.json({ success: true }, { headers: noStore });
+	}
+
+	if (path === 'admins/upsert') {
+		const body = await request.json().catch(() => ({}));
+		const { id, email, role, password } = body;
+		if (!nonempty(email, 120) || !nonempty(role, 50)) return fail('Invalid email or role.');
+		if (!['admin', 'super-admin'].includes(role)) return fail('Invalid role.');
+		if (!id && (!password || !nonempty(password, 128))) return fail('Password is required for new admin users.');
+
+		if (id && uuid(id)) {
+			const updates = [`email = $1`, `role = $2`, `updated_at = NOW()`];
+			const values = [email, role, id];
+			if (password) {
+				const hash = await argon2.hash(password, { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 });
+				updates.push(`password_hash = $${values.length + 1}`);
+				values.push(hash);
+			}
+			values.push(id);
+			await pool.query(
+				`UPDATE admin_users SET ${updates.join(', ')} WHERE id = $${values.length}`,
+				values
+			);
+			return Response.json({ success: true }, { headers: noStore });
+		} else {
+			const hash = await argon2.hash(password, { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 });
+			const res = await pool.query(
+				`INSERT INTO admin_users (id, email, role, password_hash) VALUES ($1, $2, $3, $4) RETURNING id`,
+				[randomUUID(), email, role, hash]
+			);
+			return Response.json({ success: true, id: res.rows[0].id }, { headers: noStore });
+		}
 	}
 
 	if (path === 'hero-images/upload') {
@@ -353,6 +386,245 @@ export async function action({ request }: ActionFunctionArgs) {
 		await pool.query('DELETE FROM hero_images WHERE id=$1', [id]);
 		return json({ success: true });
 	}
+
+	/* INVENTORY MANAGEMENT — the inventory endpoints below are commented out while inventory
+		is disabled. To restore, remove this opening marker and the matching closing marker
+		located after the last inventory route. */
+	/*
+	// INVENTORY ITEMS UPSERT
+	if (path === 'inventory/upsert') {
+		const body = await request.json().catch(() => ({}));
+		const { id, sku, name, description, quantity, reorder_level, unit_cost, unit_price, supplier_id, quantity_reason } = body;
+
+		if (!nonempty(sku, 50)) return fail('Enter a valid SKU.');
+		if (!nonempty(name, 120)) return fail('Enter a valid item name.');
+		if (!integer(quantity, 0)) return fail('Quantity must be a non-negative integer.');
+		if (!integer(reorder_level, 0)) return fail('Reorder level must be a non-negative integer.');
+		if (!money(unit_cost)) return fail('Unit cost must be a valid number.');
+		if (!money(unit_price)) return fail('Unit price must be a valid number.');
+
+		const quantityVal = Number(quantity);
+		const reorderVal = Number(reorder_level);
+		const unitCostVal = Number(unit_cost);
+		const unitPriceVal = Number(unit_price);
+
+		if (id && uuid(id)) {
+			const existing = await pool.query('SELECT quantity FROM inventory_items WHERE id = $1', [id]);
+			if (!existing.rowCount) return fail('Item not found.', 404);
+
+			// Check if quantity changed and reason is required
+			if (existing.rows[0].quantity !== quantityVal && !quantity_reason.trim()) {
+				return fail('Enter a reason for changing stock quantity.');
+			}
+
+			await pool.query(
+				`UPDATE inventory_items
+				 SET sku = $1, name = $2, description = $3, quantity = $4, reorder_level = $5,
+					 unit_cost = $6, unit_price = $7, supplier_id = $8, updated_at = NOW()
+				 WHERE id = $9`,
+				[sku, name, description, quantityVal, reorderVal, unitCostVal, unitPriceVal, supplier_id || null, id]
+			);
+
+			// Record stock movement if quantity changed
+			if (existing.rows[0].quantity !== quantityVal) {
+				const change = quantityVal - existing.rows[0].quantity;
+				await pool.query(
+					`INSERT INTO stock_movements (item_id, movement_type, quantity_change, quantity_before, quantity_after, reason, actor_id)
+					 VALUES ($1, 'adjustment', $2, $3, $4, $5, $6)`,
+					[id, change, existing.rows[0].quantity, quantityVal, quantity_reason.trim(), user.id]
+				);
+			}
+
+			return Response.json({ success: true }, { headers: noStore });
+		} else {
+			const res = await pool.query(
+				`INSERT INTO inventory_items (sku, name, description, quantity, reorder_level, unit_cost, unit_price, supplier_id)
+				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+				[sku, name, description, quantityVal, reorderVal, unitCostVal, unitPriceVal, supplier_id || null]
+			);
+
+			// Record opening balance
+			await pool.query(
+				`INSERT INTO stock_movements (item_id, movement_type, quantity_change, quantity_before, quantity_after, reason, actor_id)
+				 VALUES ($1, 'opening', $2, 0, $2, 'Initial stock', $3)`,
+				[res.rows[0].id, quantityVal, user.id]
+			);
+
+			return Response.json({ success: true, id: res.rows[0].id }, { headers: noStore });
+		}
+	}
+
+	// INVENTORY ADJUST STOCK
+	if (path === 'inventory/adjust') {
+		const body = await request.json().catch(() => ({}));
+		const { id, delta, reason } = body;
+
+		if (!uuid(id)) return fail('Invalid item id.');
+		if (!Number.isSafeInteger(delta) || delta === 0) return fail('Enter a nonzero whole number.');
+		if (!nonempty(reason, 500)) return fail('Add a reason for this stock adjustment.');
+
+		const result = await pool.query('SELECT quantity FROM inventory_items WHERE id = $1', [id]);
+		if (!result.rowCount) return fail('Item not found.', 404);
+
+		const newQuantity = result.rows[0].quantity + delta;
+		if (newQuantity < 0) return fail('Stock cannot go negative.');
+
+		await pool.query(
+			`UPDATE inventory_items SET quantity = $1, updated_at = NOW() WHERE id = $2`,
+			[newQuantity, id]
+		);
+
+		await pool.query(
+			`INSERT INTO stock_movements (item_id, movement_type, quantity_change, quantity_before, quantity_after, reason, actor_id)
+			 VALUES ($1, 'adjustment', $2, $3, $4, $5, $6)`,
+			[id, delta, result.rows[0].quantity, newQuantity, reason.trim(), user.id]
+		);
+
+		return Response.json({ success: true }, { headers: noStore });
+	}
+
+	// SUPPLIER UPSERT
+	if (path === 'inventory/supplier/upsert') {
+		const body = await request.json().catch(() => ({}));
+		const { id, name, contact_name, email, phone, notes } = body;
+
+		if (!nonempty(name, 120)) return fail('Enter a valid supplier name.');
+
+		if (id && uuid(id)) {
+			await pool.query(
+				`UPDATE suppliers
+				 SET name = $1, contact_name = $2, email = $3, phone = $4, notes = $5, updated_at = NOW()
+				 WHERE id = $6`,
+				[name, contact_name, email, phone, notes, id]
+			);
+			return Response.json({ success: true }, { headers: noStore });
+		} else {
+			const res = await pool.query(
+				`INSERT INTO suppliers (name, contact_name, email, phone, notes)
+				 VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+				[name, contact_name, email, phone, notes]
+			);
+			return Response.json({ success: true, id: res.rows[0].id }, { headers: noStore });
+		}
+	}
+
+	// PURCHASE ORDER CREATE
+	if (path === 'inventory/order') {
+		const body = await request.json().catch(() => ({}));
+		const { supplier_id, order_number, notes, items } = body;
+
+		if (!uuid(supplier_id)) return fail('Select a supplier.');
+		if (!nonempty(order_number, 50)) return fail('Enter a valid order number.');
+
+		// Validate items
+		if (!Array.isArray(items) || items.length === 0) return fail('Add at least one item.');
+
+		const itemMap = new Map();
+		const validatedItems = items.map((item, index) => {
+			if (!uuid(item.item_id)) throw new Error(`Item ${index + 1}: Invalid item`);
+			if (!Number.isSafeInteger(item.quantity) || item.quantity < 1) throw new Error(`Item ${index + 1}: Invalid quantity`);
+			if (!money(item.unit_cost)) throw new Error(`Item ${index + 1}: Invalid unit cost`);
+
+			if (itemMap.has(item.item_id)) throw new Error(`Duplicate item in order`);
+			itemMap.set(item.item_id, true);
+
+			return item;
+		});
+
+		const client = await pool.connect();
+		try {
+			await client.query('BEGIN');
+
+			const res = await client.query(
+				`INSERT INTO purchase_orders (supplier_id, order_number, notes, created_by)
+				 VALUES ($1, $2, $3, $4) RETURNING id`,
+				[supplier_id, order_number, notes, user.id]
+			);
+
+			const orderId = res.rows[0].id;
+
+			for (const item of validatedItems) {
+				await client.query(
+					`INSERT INTO purchase_order_items (purchase_order_id, item_id, quantity, unit_cost)
+					 VALUES ($1, $2, $3, $4)`,
+					[orderId, item.item_id, item.quantity, item.unit_cost]
+				);
+			}
+
+			await client.query('COMMIT');
+			return Response.json({ success: true, id: orderId }, { headers: noStore });
+		} catch (error) {
+			await client.query('ROLLBACK');
+			throw error;
+		} finally {
+			client.release();
+		}
+	}
+
+	// PURCHASE ORDER RECEIVE
+	if (path === 'inventory/order/receive') {
+		const body = await request.json().catch(() => ({}));
+		const { id } = body;
+
+		if (!uuid(id)) return fail('Invalid order id.');
+
+		const client = await pool.connect();
+		try {
+			await client.query('BEGIN');
+
+			// Get order with items
+			const orderResult = await client.query(
+				`SELECT p.*, s.name AS supplier_name, json_agg(json_build_object('id', i.id, 'sku', i.sku, 'name', i.name, 'quantity', pi.quantity, 'unit_cost', pi.unit_cost)) AS items
+				 FROM purchase_orders p
+				 JOIN suppliers s ON s.id = p.supplier_id
+				 LEFT JOIN purchase_order_items pi ON pi.purchase_order_id = p.id
+				 LEFT JOIN inventory_items i ON i.id = pi.item_id
+				 WHERE p.id = $1
+				 GROUP BY p.id, s.name`,
+				[id]
+			);
+
+			if (!orderResult.rowCount) return fail('Order not found.', 404);
+			const order = orderResult.rows[0];
+			if (order.status === 'received') return fail('Order already received.');
+
+			// Update order status and received_at
+			await client.query(
+				`UPDATE purchase_orders SET status = 'received', received_at = NOW() WHERE id = $1`,
+				[id]
+			);
+
+			// Update inventory and record movements
+			for (const item of order.items) {
+				if (!item.id) continue;
+
+				const current = await client.query('SELECT quantity FROM inventory_items WHERE id = $1', [item.id]);
+				if (!current.rowCount) continue;
+
+				const newQuantity = current.rows[0].quantity + Number(item.quantity);
+
+				await client.query(
+					`UPDATE inventory_items SET quantity = $1, updated_at = NOW() WHERE id = $2`,
+					[newQuantity, item.id]
+				);
+
+				await client.query(
+					`INSERT INTO stock_movements (item_id, movement_type, quantity_change, quantity_before, quantity_after, reason, purchase_order_id, actor_id)
+					 VALUES ($1, 'purchase_receipt', $2, $3, $4, 'Purchase order received', $5, $6)`,
+					[item.id, Number(item.quantity), current.rows[0].quantity, newQuantity, id, user.id]
+				);
+			}
+
+			await client.query('COMMIT');
+			return Response.json({ success: true }, { headers: noStore });
+		} catch (error) {
+			await client.query('ROLLBACK');
+			throw error;
+		} finally {
+			client.release();
+		}
+	}
+	*/
 
 	return fail('Not found', 404);
 }

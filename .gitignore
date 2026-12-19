@@ -10,3 +10,4 @@ build
 .hero-files
 .selftest
 .react-router
+.env*

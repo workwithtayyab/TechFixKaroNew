@@ -2,7 +2,6 @@ import { del, get, put } from '@vercel/blob';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 /**
  * Storage for the homepage hero technician images. Mirrors `employee-files.js`:
@@ -11,10 +10,24 @@ import { fileURLToPath } from 'node:url';
  * storage key; bytes are streamed to the client by the server, never via a
  * signed or direct URL, so no storage credential ever reaches the browser.
  */
-const appDirectory = path.dirname(fileURLToPath(import.meta.url));
-export const heroFilesDirectory = path.resolve(
-	process.env.HERO_FILES_DIR || path.join(appDirectory, '.hero-files'),
-);
+// Resolve the hero files directory for local development fallback.
+// Use HERO_FILES_DIR env var if set, otherwise default to apps/web/.hero-files.
+// The .hero-files directory is in apps/web/ at the project root level.
+const heroFilesEnvDir = process.env.HERO_FILES_DIR;
+let heroFilesDirectory;
+
+if (heroFilesEnvDir) {
+	heroFilesDirectory = path.resolve(heroFilesEnvDir);
+} else {
+	// Default path: apps/web/.hero-files from the current working directory
+	// This works whether cwd is the project root or apps/web/
+	const cwd = process.cwd();
+	const defaultDir = cwd.endsWith('apps/web')
+		? path.join(cwd, '.hero-files')
+		: path.join(cwd, 'apps/web/.hero-files');
+	heroFilesDirectory = defaultDir;
+}
+export const heroFilesDirectoryResolved = path.resolve(heroFilesDirectory);
 
 const HERO_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 export const HERO_ALLOWED_TYPES = {
@@ -29,8 +42,13 @@ const mimeTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 // created here and returned to the caller to persist, so the key is stable and
 // safe to validate on later reads/deletes.
 const storageNamePattern = /^[0-9a-f-]{36}\.(jpg|png|webp)$/i;
+/**
+ * Check if Vercel Blob is properly configured with credentials.
+ * Returns true only when BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN is explicitly set.
+ * The VERCEL env var alone is not sufficient for secure blob operations.
+ */
 const isVercelBlobEnabled = () => Boolean(
-	process.env.VERCEL || process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN,
+	process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN,
 );
 const blobPath = (storageName) => `hero-images/${storageName}`;
 
@@ -60,8 +78,18 @@ export function heroImageMaxBytes() {
 
 export async function saveHeroFile(storageName, bytes) {
 	assertStorageName(storageName);
-	if (!Buffer.isBuffer(bytes) && !bytes instanceof Uint8Array) throw new Error('Invalid image bytes.');
+	if (!Buffer.isBuffer(bytes) && !(bytes instanceof Uint8Array)) throw new Error('Invalid image bytes.');
 	if (bytes.byteLength === 0 || bytes.byteLength > HERO_MAX_BYTES) throw new Error('Image file is empty or exceeds the 5 MB limit.');
+
+	console.log('[hero-files] saveHeroFile called', {
+		storageName,
+		byteLength: bytes.byteLength,
+		isBlobEnabled: isVercelBlobEnabled(),
+		heroFilesDir: heroFilesDirectory,
+		hasBlobToken: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+		hasBlobStoreId: Boolean(process.env.BLOB_STORE_ID),
+		vercelEnv: Boolean(process.env.VERCEL),
+	});
 
 	if (isVercelBlobEnabled()) {
 		const extension = storageName.slice(storageName.lastIndexOf('.') + 1).toLowerCase();
@@ -88,7 +116,7 @@ export async function loadHeroFile(storageName) {
 		return Buffer.from(await new Response(result.stream).arrayBuffer());
 	}
 
-	return readFile(path.join(heroFilesDirectory, storageName));
+	return readFile(path.join(heroFilesDirectoryResolved, storageName));
 }
 
 export async function deleteHeroFile(storageName) {
@@ -99,7 +127,7 @@ export async function deleteHeroFile(storageName) {
 		return;
 	}
 
-	await unlink(path.join(heroFilesDirectory, storageName));
+	await unlink(path.join(heroFilesDirectoryResolved, storageName));
 }
 
 export function heroFileMimeType(storageName) {

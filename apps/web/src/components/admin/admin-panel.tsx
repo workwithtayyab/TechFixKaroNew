@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Activity, ArrowLeft, ArrowUpRight, Inbox, Image as ImageIcon, LayoutGrid, Settings2, LogOut, Package, UsersRound, Gauge, ShieldCheck, ShoppingBag, type LucideIcon } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowUpRight, Inbox, Image as ImageIcon, LayoutGrid, Settings2, LogOut, UsersRound, Gauge, ShieldCheck, ShoppingBag, type LucideIcon } from 'lucide-react';
 import { ServicesManager } from './services-manager';
 import { EnquiriesManager } from './enquiries-manager';
 import { ContentManager } from './content-manager';
-import { InventoryManager } from './inventory-manager';
+// import { InventoryManager } from './inventory-manager';
 import { EmployeesManager } from './employees-manager';
 import { HeroImagesManager } from './hero-images-manager';
 import { AdminOverview } from './overview';
@@ -18,7 +18,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
 	{ id: 'overview', label: 'Overview', icon: Gauge },
 	{ id: 'services', label: 'Services', icon: LayoutGrid },
 	{ id: 'orders', label: 'Orders', icon: ShoppingBag },
-	{ id: 'inventory', label: 'Inventory', icon: Package },
+	// { id: 'inventory', label: 'Inventory', icon: Package },
 	{ id: 'employees', label: 'Employees', icon: UsersRound },
 	{ id: 'enquiries', label: 'Enquiries', icon: Inbox },
 	{ id: 'content', label: 'Site content', icon: Settings2 },
@@ -85,7 +85,7 @@ export function AdminPanel({ user }: AdminPanelProps) {
 					{tab === 'overview' && <AdminOverview onNavigate={setTab} />}
 					{tab === 'services' && <ServicesManager />}
 					{tab === 'orders' && <OrdersManager />}
-					{tab === 'inventory' && <InventoryManager />}
+					{/* {tab === 'inventory' && <InventoryManager />} */}
 					{tab === 'employees' && <EmployeesManager />}
 					{tab === 'enquiries' && <EnquiriesManager />}
 					{tab === 'content' && <ContentManager />}

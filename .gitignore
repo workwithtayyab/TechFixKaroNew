@@ -1,0 +1,12 @@
+node_modules
+.env
+.env.*
+dist
+build
+.employee-key
+.mcp.json
+.claude
+.vercel
+.hero-files
+.selftest
+.react-router

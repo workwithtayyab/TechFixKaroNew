@@ -1,0 +1,22 @@
+{
+  "name": "monorepo-ssr",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "bun install",
+    "dev": "npm run dev --prefix apps/web",
+    "build": "npm run build --prefix apps/web",
+    "start": "npm run start --prefix apps/web",
+    "lint": "npm run lint --prefix apps/web",
+    "typecheck": "npm run typecheck --prefix apps/web",
+    "db:migrate": "npm run db:migrate --prefix apps/web",
+    "admin:create": "npm run admin:create --prefix apps/web"
+  },
+  "devDependencies": {
+    "knip": "^6.32.1"
+  },
+  "workspaces": [
+    "apps/*"
+  ]
+}

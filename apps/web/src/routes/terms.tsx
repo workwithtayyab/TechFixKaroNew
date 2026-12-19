@@ -1,0 +1,23 @@
+import type { Route } from './+types/terms';
+import { LegalPage } from '@/components/legal-page';
+import { seo } from '@/lib/seo';
+
+export function meta({ matches, location }: Route.MetaArgs) {
+	return seo({ matches, location }, { title: 'Website Terms | TechFixKaro', description: 'Terms for using the TechFixKaro website.' });
+}
+
+export default function TermsPage() {
+	return (
+		<LegalPage title="Website terms" updated="14 December 2026">
+			<p>These terms apply to your use of the TechFixKaro website, operated by Tecelix Solutions Pvt. Ltd. By using the website, you agree to use it lawfully and not to disrupt, damage, or attempt unauthorised access to it or its systems.</p>
+			<h2>Website information</h2>
+			<p>Prices marked “starting at” are entry prices for the listed service and may vary when the work requested changes or requires additional parts. We will explain any additional cost and get your approval before doing additional work. Orders require confirmation of service availability and visit timing. Payment is collected in cash after the completed service; this website does not collect online payments.</p>
+			<h2>Third-party websites</h2>
+			<p>This website may link to external websites, including VtechBazaar.com. Those websites are operated separately, and their own terms and privacy notices apply when you visit them.</p>
+			<h2>Content and availability</h2>
+			<p>We may update website content or availability from time to time. To the extent permitted by applicable law, the website is provided without a guarantee that it will always be available, error-free, or suitable for a particular purpose. These website terms do not replace any written terms agreed for a specific product or service.</p>
+			<h2>Contact</h2>
+			<p>Questions about these terms can be sent to <a href="mailto:info@techfixkaro.com">info@techfixkaro.com</a>.</p>
+		</LegalPage>
+	);
+}

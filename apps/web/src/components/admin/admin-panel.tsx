@@ -3,7 +3,7 @@ import { Activity, ArrowLeft, ArrowUpRight, Inbox, Image as ImageIcon, LayoutGri
 import { ServicesManager } from './services-manager';
 import { EnquiriesManager } from './enquiries-manager';
 import { ContentManager } from './content-manager';
-// import { InventoryManager } from './inventory-manager';
+// import { InventoryManager } from './inventory-manager'; // Kept available; inventory is temporarily hidden.
 import { EmployeesManager } from './employees-manager';
 import { HeroImagesManager } from './hero-images-manager';
 import { AdminOverview } from './overview';
@@ -11,6 +11,7 @@ import { AdminManager } from './admin-manager';
 import { SecurityCard } from './security-card';
 import { SystemHealth } from './system-health';
 import { OrdersManager } from './orders-manager';
+import { AdminGlobalSearch } from './admin-global-search';
 
 type Tab = 'overview' | 'services' | 'orders' | 'inventory' | 'employees' | 'enquiries' | 'content' | 'hero-images' | 'security' | 'health' | 'admins';
 
@@ -18,7 +19,7 @@ const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
 	{ id: 'overview', label: 'Overview', icon: Gauge },
 	{ id: 'services', label: 'Services', icon: LayoutGrid },
 	{ id: 'orders', label: 'Orders', icon: ShoppingBag },
-	// { id: 'inventory', label: 'Inventory', icon: Package },
+	// { id: 'inventory', label: 'Inventory', icon: Package }, // Temporarily hidden from admin navigation.
 	{ id: 'employees', label: 'Employees', icon: UsersRound },
 	{ id: 'enquiries', label: 'Enquiries', icon: Inbox },
 	{ id: 'content', label: 'Site content', icon: Settings2 },
@@ -63,6 +64,7 @@ export function AdminPanel({ user }: AdminPanelProps) {
 					</button>
 				</div>
 			</div>
+			<AdminGlobalSearch onNavigate={(nextTab) => setTab(nextTab as Tab)} />
 			<div className="admin-workspace">
 				<aside className="admin-sidebar" aria-label="Admin navigation">
 					<p className="admin-sidebar-caption">Workspace</p>
@@ -85,7 +87,7 @@ export function AdminPanel({ user }: AdminPanelProps) {
 					{tab === 'overview' && <AdminOverview onNavigate={setTab} />}
 					{tab === 'services' && <ServicesManager />}
 					{tab === 'orders' && <OrdersManager />}
-					{/* {tab === 'inventory' && <InventoryManager />} */}
+					{/* {tab === 'inventory' && <InventoryManager />} Temporarily hidden; implementation retained. */}
 					{tab === 'employees' && <EmployeesManager />}
 					{tab === 'enquiries' && <EnquiriesManager />}
 					{tab === 'content' && <ContentManager />}
@@ -97,7 +99,7 @@ export function AdminPanel({ user }: AdminPanelProps) {
 								<h2>Security &amp; authorization</h2>
 								<p>Control how the admin panel is protected and who can access it.</p>
 							</div>
-							<SecurityCard />
+							<SecurityCard isSuperAdmin={user.role === 'super-admin'} />
 						</div>
 					)}
 					{tab === 'admins' && <AdminManager />}

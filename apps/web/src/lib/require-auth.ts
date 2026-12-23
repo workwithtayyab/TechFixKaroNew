@@ -16,7 +16,7 @@ export async function requireAuth(redirectTo = '/login') {
 	const data = await res.json();
 	const user = data.user;
 
-	if (!user || user.role !== 'admin') {
+	if (!user || (user.role !== 'admin' && user.role !== 'super-admin')) {
 		throw redirect(redirectTo);
 	}
 

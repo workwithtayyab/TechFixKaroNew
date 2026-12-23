@@ -14,6 +14,10 @@ if (SESSION_SECRET.length < 32) {
 
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 4; // 4 hours
 
+export function isAdminRole(role: unknown): role is 'admin' | 'super-admin' {
+  return role === 'admin' || role === 'super-admin';
+}
+
 export const sessionStorage = createCookieSessionStorage({
   cookie: {
     name: '__session',
@@ -33,10 +37,14 @@ export async function createSession(userId: string, ip?: string, userAgent?: str
   const tokenHash = createHash('sha256').update(token).digest('hex');
   const expiresAt = new Date(Date.now() + SESSION_MAX_AGE_SECONDS * 1000);
 
-  await pool.query(
-    'INSERT INTO sessions (user_id, token_hash, expires_at, ip, user_agent) VALUES ($1, $2, $3, $4, $5)',
+  const created = await pool.query(
+    `INSERT INTO sessions (user_id, token_hash, expires_at, ip, user_agent, generation)
+     SELECT id, $2, $3, $4, $5, session_generation FROM admin_users
+     WHERE id = $1 AND is_active = TRUE
+     RETURNING id`,
     [userId, tokenHash, expiresAt, ip, userAgent]
   );
+  if (!created.rowCount) throw new Error('This admin account is deactivated.');
 
   return token;
 }
@@ -46,7 +54,9 @@ export async function getSessionUser(token: string) {
   const res = await pool.query(
     `SELECT admin_users.id, admin_users.email, admin_users.role FROM sessions
      JOIN admin_users ON sessions.user_id = admin_users.id
-     WHERE sessions.token_hash = $1 AND sessions.expires_at > NOW()`,
+     WHERE sessions.token_hash = $1 AND sessions.expires_at > NOW()
+       AND admin_users.is_active = TRUE
+       AND sessions.generation = admin_users.session_generation`,
     [tokenHash]
   );
   return res.rows[0] || null;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, QrCode, Eye, EyeOff, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
+import { ShieldCheck, ShieldOff, QrCode, Eye, EyeOff, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 
 type MfaStatus = 'idle' | 'loading' | 'enabled' | 'disabled';
 type SetupState = {
@@ -18,7 +18,7 @@ async function post(path: string, body: Record<string, unknown>) {
 	return data;
 }
 
-export function SecurityCard() {
+export function SecurityCard({ isSuperAdmin = false }: { isSuperAdmin?: boolean }) {
 	const [status, setStatus] = useState<MfaStatus>('idle');
 	const [setup, setSetup] = useState<SetupState | null>(null);
 	const [code, setCode] = useState('');
@@ -26,6 +26,7 @@ export function SecurityCard() {
 	const [notice, setNotice] = useState('');
 	const [busy, setBusy] = useState(false);
 	const [showSecret, setShowSecret] = useState(false);
+	const [disablingAll, setDisablingAll] = useState(false);
 
 	useEffect(() => {
 		let mounted = true;
@@ -88,6 +89,24 @@ export function SecurityCard() {
 			setBusy(false);
 		}
 	}, [code]);
+
+	const disableAll = useCallback(async () => {
+		if (!window.confirm('Turn off multi-factor authentication for every admin account, including your own?')) return;
+		setDisablingAll(true);
+		setError('');
+		setNotice('');
+		try {
+			const result = await post('mfa/disable-all', {});
+			if (status === 'enabled') setStatus('disabled');
+			setSetup(null);
+			setCode('');
+			setNotice(`Multi-factor authentication was turned off for ${result.disabled} admin account${result.disabled === 1 ? '' : 's'}.`);
+		} catch (e) {
+			setError(e instanceof Error ? e.message : 'Could not disable MFA for all admins.');
+		} finally {
+			setDisablingAll(false);
+		}
+	}, [status]);
 
 	const codeDigits = code.replace(/\D/g, '').slice(0, 6);
 
@@ -194,6 +213,19 @@ export function SecurityCard() {
 							Turn off
 						</button>
 					</div>
+				</div>
+			)}
+
+			{isSuperAdmin && (
+				<div className="security-global-action">
+					<div>
+						<strong>Admin-wide control</strong>
+						<p>Turn off MFA for every admin account. Only super admins can use this action.</p>
+					</div>
+					<button className="button secondary" type="button" onClick={disableAll} disabled={disablingAll || busy}>
+						{disablingAll ? <Loader2 size={16} className="spin" /> : <ShieldOff size={16} />}
+						Turn off for all admins
+					</button>
 				</div>
 			)}
 

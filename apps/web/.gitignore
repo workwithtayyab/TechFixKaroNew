@@ -4,6 +4,7 @@
 dist
 .vercel
 .employee-files
+.service-images
 node_modules
 .react-router
 build

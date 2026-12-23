@@ -31,6 +31,8 @@ export type Service = {
 	price_type?: 'starting' | 'on_request' | 'unlisted';
 	ordering: number;
 	is_active: boolean;
+	/** Storage key of a custom image set from the admin panel; absent means "no custom image". */
+	image_storage_key?: string | null;
 };
 
 /** Explicit icon map — keys mirror the `icon` select values on the services collection. */
@@ -61,8 +63,13 @@ export function getServiceIcon(name: string): LucideIcon {
 	return SERVICE_ICONS[name] ?? Settings;
 }
 
-/** Contextual photo used by service cards and service detail pages. */
-export function getServiceImage(service: Pick<Service, 'name' | 'description' | 'category' | 'icon'>): string {
+/**
+ * Photo for a service card or detail page: a custom image set from the admin
+ * panel (streamed through `/api/service-images/:id`) when one exists,
+ * otherwise the default category photo.
+ */
+export function getServiceImage(service: Pick<Service, 'name' | 'description' | 'category' | 'icon' | 'image_storage_key' | 'id'>): string {
+	if (service.image_storage_key) return `/api/service-images/${service.id}`;
 	const context = `${service.name} ${service.description} ${service.category ?? ''} ${service.icon}`.toLowerCase();
 	if (/cctv|camera|surveillance|security/.test(context)) return '/images/service-cctv-installation.jpg';
 	if (/data recover|hard ?drive|ssd|memory card/.test(context)) return '/images/service-data-recovery.jpg';

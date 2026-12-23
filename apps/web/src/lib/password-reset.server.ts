@@ -73,24 +73,30 @@ export async function requestPasswordReset(email: string): Promise<PasswordReset
 
 	const { RESEND_API_KEY, NOTIFICATION_EMAIL_FROM } = process.env;
 	if (RESEND_API_KEY && NOTIFICATION_EMAIL_FROM) {
-		const response = await fetch('https://api.resend.com/emails', {
-			method: 'POST',
-			headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-			signal: AbortSignal.timeout(8_000),
-			body: JSON.stringify({
-				from: NOTIFICATION_EMAIL_FROM,
-				to: [normalized],
-				subject: 'TechFixKaro admin password reset',
-				html: `<p>You requested a password reset for your TechFixKaro admin account.</p>
-					<p><a href="${resetUrl}">Reset your password</a>. This link expires in 30 minutes and can be used once.</p>
-					<p>If you did not request this, you can ignore this email; your password will not change.</p>
-					<p>Tecelix Solutions · TechFixKaro</p>`,
-				text: `You requested a password reset for your TechFixKaro admin account.\n\nReset link (expires in 30 minutes, single use):\n${resetUrl}\n\nIf you did not request this, ignore this email; your password will not change.`,
-			}),
-		});
-		if (!response.ok) {
-			throw new Error(`Email provider returned HTTP ${response.status}`);
+		try {
+			const response = await fetch('https://api.resend.com/emails', {
+				method: 'POST',
+				headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+				signal: AbortSignal.timeout(8_000),
+				body: JSON.stringify({
+					from: NOTIFICATION_EMAIL_FROM,
+					to: [normalized],
+					subject: 'TechFixKaro admin password reset',
+					html: `<p>You requested a password reset for your TechFixKaro admin account.</p>
+						<p><a href="${resetUrl}">Reset your password</a>. This link expires in 30 minutes and can be used once.</p>
+						<p>If you did not request this, you can ignore this email; your password will not change.</p>
+						<p>Tecelix Solutions · TechFixKaro</p>`,
+					text: `You requested a password reset for your TechFixKaro admin account.\n\nReset link (expires in 30 minutes, single use):\n${resetUrl}\n\nIf you did not request this, ignore this email; your password will not change.`,
+				}),
+			});
+			if (!response.ok) {
+				logger.error?.(`Email provider returned HTTP ${response.status} for reset link to ${normalized}`, undefined);
+			}
+		} catch (error) {
+			logger.error?.(`Failed to send password reset email to ${normalized}: ${error instanceof Error ? error.message : error}`, undefined);
 		}
+	} else {
+		logger.warn?.(`Skipping password reset email for ${normalized}: RESEND_API_KEY or NOTIFICATION_EMAIL_FROM is missing.`, undefined);
 	}
 
 	return { status: 'sent' };

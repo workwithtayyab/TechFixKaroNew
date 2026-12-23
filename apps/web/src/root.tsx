@@ -6,6 +6,7 @@ import {
 	Outlet,
 	Scripts,
 	ScrollRestoration,
+	useLocation,
 	useRouteLoaderData,
 } from 'react-router';
 import type { Route } from './+types/root';
@@ -16,6 +17,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { ReliabilityTelemetry } from '@/components/reliability-telemetry';
 import { ChatWidget } from '@/components/chat-widget';
+import { Toaster } from 'sonner';
 
 export const links: Route.LinksFunction = () => [
 	{ rel: 'stylesheet', href: stylesheet, precedence: 'default' },
@@ -29,6 +31,10 @@ export const links: Route.LinksFunction = () => [
 	{
 		rel: 'stylesheet',
 		href: 'https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&family=Radio+Canada+Big:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap',
+	},
+	{
+		rel: 'stylesheet',
+		href: 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block',
 	},
 ];
 
@@ -69,7 +75,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
 				<Meta />
-				<Links />
+				<Links nonce={nonce} />
 				<HorizonsPreviewScripts nonce={nonce} />
 			</head>
 			<body suppressHydrationWarning>
@@ -82,6 +88,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+	const location = useLocation();
+	const hideFooter = location.pathname === '/account';
 	return (
 		<>
 			<ReliabilityTelemetry />
@@ -90,8 +98,9 @@ export default function App() {
 			<div id="main-content" tabIndex={-1}>
 				<Outlet />
 			</div>
-			<SiteFooter />
+			{!hideFooter && <SiteFooter />}
 			<ChatWidget />
+			<Toaster position="top-right" richColors closeButton theme="system" />
 		</>
 	);
 }

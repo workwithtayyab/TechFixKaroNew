@@ -1,6 +1,6 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from 'react-router';
 import { pool } from '@/lib/db.js';
-import { createSession, deleteSession, getSessionUser, sessionStorage } from '@/lib/auth.server.js';
+import { createSession, deleteSession, getSessionUser, isAdminRole, sessionStorage } from '@/lib/auth.server.js';
 import { verifyTotp } from '@/lib/mfa.server.js';
 import { requestPasswordReset, consumePasswordResetToken } from '@/lib/password-reset.server.js';
 import argon2 from 'argon2';
@@ -172,13 +172,13 @@ export async function action({ request }: ActionFunctionArgs) {
 
 		try {
 			const res = await pool.query(
-				'SELECT id, email, password_hash, role, totp_secret, totp_enabled FROM admin_users WHERE email = $1',
+				'SELECT id, email, password_hash, role, totp_secret, totp_enabled, is_active FROM admin_users WHERE email = $1',
 				[email],
 			);
 			const user = res.rows[0];
 			const passwordMatches = user ? await argon2.verify(user.password_hash, password).catch(() => false) : false;
 
-			if (!user || user.role !== 'admin' || !passwordMatches) {
+			if (!user || !isAdminRole(user.role) || !passwordMatches || !user.is_active) {
 				return authError(401, 'Invalid email or password.');
 			}
 

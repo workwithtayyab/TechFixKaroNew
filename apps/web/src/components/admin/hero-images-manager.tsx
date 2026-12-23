@@ -16,7 +16,7 @@ type HeroImage = {
 
 type Summary = { total: number; active: number; inactive: number };
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 10 * 1024 * 1024;
 const isImage = (file: File) => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
 const prettyDate = (value: string) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(0)} KB`;
@@ -289,12 +289,12 @@ export function HeroImagesManager() {
 							onChange={(e) => {
 								const file = e.currentTarget.files?.[0] ?? null;
 								if (file && !isImage(file)) { setError('Choose a JPG, PNG or WEBP image.'); setUploadPreview(null); return; }
-								if (file && file.size > MAX_BYTES) { setError('Image must be 5 MB or smaller.'); setUploadPreview(null); return; }
+								if (file && file.size > MAX_BYTES) { setError('Image must be 10 MB or smaller.'); setUploadPreview(null); return; }
 								setError(null);
 								setUploadPreview(file);
 							}}
 						/>
-						<small>JPG, PNG or WEBP · up to 5 MB. The preview below is local only.</small>
+						<small>JPG, PNG or WEBP · up to 10 MB. The preview below is local only.</small>
 					</div>
 					<div className="admin-field">
 						<label htmlFor="hero-upload-title">Title</label>
@@ -322,6 +322,7 @@ export function HeroImagesManager() {
 		{!loading && images.length > 0 && (
 			<div className="hero-grid">
 				{[...images].sort((a, b) => a.display_order - b.display_order || new Date(a.created_at).getTime() - new Date(b.created_at).getTime()).map((image, index) => (
+					<div key={image.id} data-admin-search-id={image.id}>
 					<HeroCard
 						key={image.id}
 						image={image}
@@ -335,6 +336,7 @@ export function HeroImagesManager() {
 						onDelete={() => setPendingDelete(image)}
 						previewSrc={`/api/admin/hero-images/${image.id}/preview`}
 					/>
+					</div>
 				))}
 			</div>
 		)}
@@ -359,7 +361,7 @@ export function HeroImagesManager() {
 					<div className="admin-field"><label htmlFor="hero-edit-alt">Alt text</label><input id="hero-edit-alt" value={edit.alt_text} maxLength={200} onChange={(e) => setEdit((p) => ({ ...p, alt_text: e.target.value }))} placeholder="Described for screen readers" /></div>
 					<div className="admin-field">
 						<label htmlFor="hero-replace">Replace image</label>
-						<p className="admin-create-helper">JPG, PNG or WEBP · up to 5 MB. The new file replaces the current one.</p>
+						<p className="admin-create-helper">JPG, PNG or WEBP · up to 10 MB. The new file replaces the current one.</p>
 						<input
 							id="hero-replace"
 							type="file"
@@ -367,7 +369,7 @@ export function HeroImagesManager() {
 							onChange={(e) => {
 								const file = e.currentTarget.files?.[0] ?? null;
 								if (file && !isImage(file)) { setError('Replacement must be a JPG, PNG or WEBP.'); setEditPreview(null); return; }
-								if (file && file.size > MAX_BYTES) { setError('Replacement image must be 5 MB or smaller.'); setEditPreview(null); return; }
+								if (file && file.size > MAX_BYTES) { setError('Replacement image must be 10 MB or smaller.'); setEditPreview(null); return; }
 								setError(null);
 								setEditPreview(file);
 							}}

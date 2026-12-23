@@ -87,7 +87,7 @@ export function ContentManager() {
 				const keys = group.keys.filter((key) => key in settings);
 				if (!keys.length) return null;
 				return <section className="content-settings-group" key={group.id} aria-labelledby={`content-group-${group.id}`}><h3 id={`content-group-${group.id}`}>{group.title}</h3>
-					{keys.map((key) => <div className="admin-field" key={key}>
+					{keys.map((key) => <div className="admin-field" key={key} data-admin-search-id={key}>
 						<label htmlFor={`site-content-${key}`}>{FIELD_LABELS[key] || key}</label>
 						{MULTILINE_FIELDS.has(key)
 							? <textarea id={`site-content-${key}`} value={settings[key] ?? ''} aria-invalid={Boolean(fieldErrors[key])} aria-describedby={fieldErrors[key] ? `site-content-error-${key}` : undefined} onChange={(event) => { setSettings({ ...settings, [key]: event.target.value }); setFieldErrors((current) => { const next = { ...current }; delete next[key]; return next; }); setSavedMessage(''); }}/>

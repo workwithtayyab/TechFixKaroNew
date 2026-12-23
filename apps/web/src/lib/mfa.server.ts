@@ -29,10 +29,11 @@ export function verifyTotp(user: { email: string; totp_secret: string | null }, 
  */
 export async function setupMfa(client: Pool, user: { email: string }) {
 	const secret = new Secret().base32;
-	await client.query('UPDATE admin_users SET totp_secret = $1, totp_enabled = FALSE WHERE email = $2', [
+	const updated = await client.query('UPDATE admin_users SET totp_secret = $1, totp_enabled = FALSE WHERE email = $2 AND totp_enabled = FALSE', [
 		secret,
 		user.email,
 	]);
+	if (!updated.rowCount) throw new Error('MFA is already enabled for this account. Turn it off before setting it up again.');
 	const qr = await toDataURL(provisioningUri(user.email, secret), { width: 220, margin: 1 });
 	return { secret, qr };
 }

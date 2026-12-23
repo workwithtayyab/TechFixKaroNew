@@ -24,6 +24,7 @@ export default [
 	route('api/orders', 'routes/api.orders.ts'),
 	route('api/hero-images', 'routes/api.hero-images.ts'),
 	route('api/hero-images/:id', 'routes/api.hero-images.$id.ts'),
+	route('api/service-images/:id', 'routes/api.service-images.$id.ts'),
 	route('api/auth/*', 'routes/api.auth.ts'),
 	route('api/admin/*', 'routes/api.admin.$.ts'),
 	route('api/*', 'routes/api.$.ts'),

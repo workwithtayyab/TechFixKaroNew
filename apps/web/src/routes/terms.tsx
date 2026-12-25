@@ -11,7 +11,10 @@ export default function TermsPage() {
 		<LegalPage title="Website terms" updated="14 December 2026">
 			<p>These terms apply to your use of the TechFixKaro website, operated by Tecelix Solutions Pvt. Ltd. By using the website, you agree to use it lawfully and not to disrupt, damage, or attempt unauthorised access to it or its systems.</p>
 			<h2>Website information</h2>
-			<p>Prices marked “starting at” are entry prices for the listed service and may vary when the work requested changes or requires additional parts. We will explain any additional cost and get your approval before doing additional work. Orders require confirmation of service availability and visit timing. Payment is collected in cash after the completed service; this website does not collect online payments.</p>
+			<p>Prices marked “starting at” are entry prices for the listed service and may vary when the work requested changes or requires additional parts. We will explain any additional cost and get your approval before doing additional work. Orders require confirmation of service availability and visit timing.</p>
+			<h2>Payment options and advance discount</h2>
+			<p>Customers who arrange and complete advance payment through instructions confirmed by Tecelix Solutions may receive a 10–20% discount. The exact discount and advance amount depend on the service and will be confirmed by our team before payment. The website does not collect online or advance payments; contact our team to arrange an advance payment and confirm the discount before paying.</p>
+			<p>If you choose cash payment after the agreed service is completed, the advance payment discount does not apply. Any extra work or parts must be discussed with you and approved before proceeding.</p>
 			<h2>Third-party websites</h2>
 			<p>This website may link to external websites, including VtechBazaar.com. Those websites are operated separately, and their own terms and privacy notices apply when you visit them.</p>
 			<h2>Content and availability</h2>

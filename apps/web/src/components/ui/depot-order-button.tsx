@@ -424,7 +424,7 @@ export default function DepotOrderButton({
     const run = () => {
       reset();
       go("running");
-      setSaid("Placing your order…");
+      setSaid("Adding to cart…");
       timers = SCORE.map(([at, beat]) =>
         window.setTimeout(() => { if (alive) { beat(); kick(); } }, at),
       );
@@ -457,11 +457,9 @@ export default function DepotOrderButton({
 
   const onClick = useCallback(() => api.current?.press(), []);
   const running = phase === "running";
-  /* The name has to be right in all three phases: the visible label when
-     idle, a name while the pill is a street with no words in it, and what
-     pressing it does next once it is a tick. */
+  /* Keep the accessible name aligned with this cart control during animation. */
   const name = running
-    ? "Placing your order"
+    ? "Adding to cart"
     : phase === "done"
       ? `${doneLabel}. Start a new order`
       : undefined;

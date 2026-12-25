@@ -36,7 +36,16 @@ export function Contact({ services, settings, variant = 'home' }: { services: Se
 		const requested = requestedCart.length ? requestedCart : requestedService ? [requestedService] : [];
 		setSelectedService(requested.length && requested.every((name) => services.some((service) => service.name === name)) ? requested.join(' | ') : '');
 	}, [requestedService, searchParams, services]);
-	useEffect(() => { const saved = window.localStorage.getItem('techfixkaro-location'); setServiceArea(saved && saved !== 'Near me' ? saved : settings.locationCity); }, [settings.locationCity]);
+	useEffect(() => {
+		const syncArea = (value?: string) => {
+			const saved = value ?? window.localStorage.getItem('techfixkaro-location');
+			setServiceArea(saved && saved !== 'Near me' ? saved : settings.locationCity);
+		};
+		const onLocationChange = (event: Event) => syncArea((event as CustomEvent<{ location?: string }>).detail?.location);
+		syncArea();
+		window.addEventListener('techfixkaro-location-change', onLocationChange);
+		return () => window.removeEventListener('techfixkaro-location-change', onLocationChange);
+	}, [settings.locationCity]);
 
 	useEffect(() => {
 		const panel = enquiryPanel.current;

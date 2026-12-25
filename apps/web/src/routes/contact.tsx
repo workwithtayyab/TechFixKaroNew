@@ -6,7 +6,7 @@ import { mergeSettings, type SiteSettings } from '@/lib/site-settings';
 import type { Service } from '@/lib/service-icons';
 
 export function meta({ matches, location }: Route.MetaArgs) {
-	return seo({ matches, location }, { title: 'Contact TechFixKaro | Request a Service', description: 'Contact TechFixKaro about computer repair, CCTV, networking and technology support in Mumbai and nearby areas.' });
+	return seo({ matches, location }, { title: 'Contact TechFixKaro | Service Requests in Mumbai', description: 'Ask TechFixKaro about CCTV, computer repair, networking, and other technology services in Mumbai, Navi Mumbai, and Thane.' });
 }
 
 export async function loader() {

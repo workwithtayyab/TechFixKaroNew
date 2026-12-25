@@ -22,8 +22,8 @@ const reasons = [
 
 export function meta({ matches, location }: Route.MetaArgs) {
 	return seo({ matches, location }, {
-		title: 'Why Choose TechFixKaro | Security and IT Services',
-		description: 'See how TechFixKaro supports CCTV, computer, networking, and maintenance needs in Mumbai, Navi Mumbai, and Thane.',
+		title: 'Why Choose TechFixKaro for IT and Security Services',
+		description: 'Learn how TechFixKaro handles CCTV, computer repair, networking, and maintenance requests across Mumbai, Navi Mumbai, and Thane.',
 	});
 }
 

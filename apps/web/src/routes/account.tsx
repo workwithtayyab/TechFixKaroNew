@@ -10,7 +10,7 @@ type CustomerRequest = { id: string; service_name: string; status: string; creat
 type VisitWindow = { id: string; starts_at: string; ends_at: string; capacity: number; spots_left: number };
 const statusLabels: Record<string, string> = { new: 'Received', contacted: 'Contacted', scheduled: 'Scheduled', completed: 'Completed', closed: 'Closed' };
 
-export function meta({ matches, location }: Route.MetaArgs) { return seo({ matches, location }, { title: 'Customer Account · TechFixKaro', description: 'Sign in to your TechFixKaro customer account.' }); }
+export function meta({ matches, location }: Route.MetaArgs) { return seo({ matches, location }, { title: 'Customer Account · TechFixKaro', description: 'Sign in to your TechFixKaro customer account.', noindex: true }); }
 
 function safeReturnPath(value: string | null) {
 	return value && value.startsWith('/') && !value.startsWith('//') ? value : null;

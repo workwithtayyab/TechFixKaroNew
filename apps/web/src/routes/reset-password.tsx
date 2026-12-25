@@ -5,7 +5,7 @@ import { seo } from '@/lib/seo';
 import { ShieldCheck, Loader2 } from 'lucide-react';
 
 export function meta({ matches, location }: Route.MetaArgs) {
-	return seo({ matches, location }, { title: 'Reset Password · TechFixKaro', description: 'Set a new password for your TechFixKaro admin account.' });
+	return seo({ matches, location }, { title: 'Reset Password · TechFixKaro', description: 'Set a new password for your TechFixKaro admin account.', noindex: true });
 }
 
 // Server-side guard: if the admin already has a live session, send them to the

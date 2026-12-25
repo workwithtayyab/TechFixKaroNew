@@ -2,14 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Save } from 'lucide-react';
 
 const FIELD_LABELS: Record<string, string> = {
-	contactEmail: 'Contact email', website: 'Website URL', locationCity: 'Location',
+	contactEmail: 'TechFixKaro contact email', vtechBazaarEmail: 'VtechBazaar contact email', website: 'Website URL', locationCity: 'Location',
 	registeredName: 'Registered business name', headOffice: 'Head office',
 	serviceCoverage: 'Service coverage', aboutHeroHeadline: 'About page headline',
 	aboutHeroIntro: 'About page introduction', aboutOverview: 'Company overview',
 	visionText: 'Vision statement', missionText: 'Mission statement', contactPhone: 'Contact phone',
 };
 const FIELD_GROUPS = [
-	{ id: 'contact', title: 'Contact and location', keys: ['contactEmail', 'contactPhone', 'website', 'locationCity', 'headOffice', 'serviceCoverage'] },
+	{ id: 'contact', title: 'Contact and location', keys: ['contactEmail', 'vtechBazaarEmail', 'contactPhone', 'website', 'locationCity', 'headOffice', 'serviceCoverage'] },
 	{ id: 'company', title: 'Company details', keys: ['registeredName', 'visionText', 'missionText'] },
 	{ id: 'about', title: 'About page', keys: ['aboutHeroHeadline', 'aboutHeroIntro', 'aboutOverview'] },
 ];

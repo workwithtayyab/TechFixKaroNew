@@ -5,7 +5,7 @@ import { requireAuth } from '@/lib/require-auth';
 import { AdminPanel } from '@/components/admin/admin-panel';
 
 export function meta({ matches, location }: Route.MetaArgs) {
-	return seo({ matches, location }, { title: 'Admin Panel · TechFixKaro', description: 'Manage TechFixKaro services, enquiries and site content.' });
+	return seo({ matches, location }, { title: 'Admin Panel · TechFixKaro', description: 'Manage TechFixKaro services, enquiries and site content.', noindex: true });
 }
 
 export async function clientLoader() {

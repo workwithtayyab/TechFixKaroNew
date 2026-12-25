@@ -11,7 +11,7 @@ export async function loader() {
 	try { return { services: (await pool.query<Service>("SELECT * FROM services WHERE is_active ORDER BY ordering,name")).rows }; }
 	catch { return { services: [] as Service[] }; }
 }
-export function meta({ matches, location }: Route.MetaArgs) { return seo({ matches, location }, { title: 'Your Cart · TechFixKaro', description: 'Review your selected services and place an order with cash payment after service.' }); }
+export function meta({ matches, location }: Route.MetaArgs) { return seo({ matches, location }, { title: 'Your Cart · TechFixKaro', description: 'Review your selected services and place an order with cash payment after service.', noindex: true }); }
 
 export default function CartPage({ loaderData }: Route.ComponentProps) {
 	const [items, setItems] = useState<CartService[]>([]);

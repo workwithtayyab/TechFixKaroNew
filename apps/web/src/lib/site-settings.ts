@@ -1,5 +1,6 @@
 export type SiteSettings = {
 	contactEmail: string;
+	vtechBazaarEmail: string;
 	contactPhone: string;
 	website: string;
 	locationCity: string;
@@ -15,11 +16,12 @@ export type SiteSettings = {
 
 export const DEFAULT_SETTINGS: SiteSettings = {
 	contactEmail: 'info@techfixkaro.com',
-	contactPhone: '7208077595',
-	website: 'https://www.techfixkaro.com',
+	vtechBazaarEmail: 'info@vtechbazaar.com',
+	contactPhone: '+91 7208077595',
+	website: 'https://techfixkaro.com',
 	locationCity: 'Mumbai, Maharashtra, India',
 	registeredName: 'Tecelix Solutions Pvt. Ltd. / TechFixKaro',
-	headOffice: 'Mumbai, Maharashtra, India',
+	headOffice: 'Shop No. 793, Samrat Ashok Nagar, M.C. Chagla Marg, Chakala Road, Vile Parle East, Mumbai, Maharashtra 400099, India',
 	serviceCoverage: 'Mumbai, Navi Mumbai, Thane + Pan-India project support',
 	aboutHeroHeadline: 'Security systems.\\nIT support.\\nOne local team.',
 	aboutHeroIntro:

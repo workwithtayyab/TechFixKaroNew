@@ -13,8 +13,8 @@ import { CorporateDetails } from '@/components/about/corporate-details';
 
 export function meta({ matches, location }: Route.MetaArgs) {
 	return seo({ matches, location }, {
-		title: 'About Us | Tecelix Solutions & TechFixKaro',
-		description: 'Company profile of Tecelix Solutions Pvt. Ltd., parent company of VtechBazaar.com and TechFixKaro. Security systems, IT services, and project support from Mumbai.',
+		title: 'About Tecelix Solutions and TechFixKaro',
+		description: 'Learn about Tecelix Solutions, the Mumbai company behind TechFixKaro, and its work in security systems, IT services, and project support.',
 	});
 }
 

@@ -69,6 +69,7 @@ export function seo({ matches, location }: SeoArgs, input: SeoInput): MetaDescri
 		{ property: 'og:title', content: input.title },
 		{ property: 'og:description', content: input.description },
 		{ property: 'og:type', content: input.type ?? 'website' },
+		{ property: 'og:site_name', content: 'TechFixKaro' },
 		{ name: 'twitter:card', content: imageUrl ? 'summary_large_image' : 'summary' },
 		{ name: 'twitter:title', content: input.title },
 		{ name: 'twitter:description', content: input.description },

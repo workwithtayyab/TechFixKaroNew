@@ -6,7 +6,7 @@ import { seo } from '@/lib/seo';
 import type { Service } from '@/lib/service-icons';
 
 export function meta({ matches, location }: Route.MetaArgs) {
-	return seo({ matches, location }, { title: 'Request a Callback | TechFixKaro', description: 'Share your details and ask the TechFixKaro team to call you about technology support in your area.' });
+	return seo({ matches, location }, { title: 'Request a Service Callback | TechFixKaro', description: 'Request a callback about CCTV, computer repair, networking, or another TechFixKaro service in Mumbai and nearby areas.' });
 }
 
 export async function loader() {

@@ -12,7 +12,7 @@ export async function loader() {
 	try { const result = await pool.query<Service>("SELECT * FROM services WHERE is_active AND price_type='starting' AND price_amount IS NOT NULL ORDER BY ordering,name"); return { services: result.rows }; }
 	catch { return { services: [] as Service[] }; }
 }
-export function meta({ matches, location }: Route.MetaArgs) { return seo({ matches, location }, { title: 'Checkout · TechFixKaro', description: 'Review your service order and choose cash payment after the service.' }); }
+export function meta({ matches, location }: Route.MetaArgs) { return seo({ matches, location }, { title: 'Checkout · TechFixKaro', description: 'Review your service order and choose cash payment after the service.', noindex: true }); }
 
 export default function CheckoutPage({ loaderData }: Route.ComponentProps) {
 	const [cart, setCart] = useState<CartService[]>([]);

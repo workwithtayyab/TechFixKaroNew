@@ -6,7 +6,7 @@ import type { Service } from '@/lib/service-icons';
 import { ServiceCatalog } from '@/components/home/service-discovery';
 
 export function meta({ matches, location }: Route.MetaArgs) {
-	return seo({ matches, location }, { title: 'Technology Services in Mumbai | TechFixKaro', description: 'Browse computer, laptop, CCTV, networking and technology services from TechFixKaro in Mumbai, Navi Mumbai and Thane.' });
+	return seo({ matches, location }, { title: 'Browse CCTV, Computer & IT Services | TechFixKaro', description: 'Compare available CCTV, computer repair, laptop, networking, and security services in Mumbai, Navi Mumbai, and Thane.' });
 }
 
 export async function loader() {

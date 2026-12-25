@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { MapPin, ArrowUpRight, Building2, BriefcaseBusiness } from 'lucide-react';
-import { getServiceImage, type Service } from '@/lib/service-icons';
+import { MapPin, ArrowUpRight, Building2, BriefcaseBusiness, Search, ChevronRight, ShieldCheck } from 'lucide-react';
+import { getServiceIcon, getServiceImage, type Service } from '@/lib/service-icons';
 import type { SiteSettings } from '@/lib/site-settings';
 import type { HeroImage } from '@/lib/hero-technicians';
 import { addServiceToCart, readServiceCart } from '@/lib/service-cart';
-import { HeroOpsPanel } from '@/components/home/hero-ops-panel';
+import { HeroPhoto } from '@/components/home/hero-ops-panel';
+import { FALLBACK_HERO_IMAGES } from '@/lib/hero-technicians';
 import DepotOrderButton from '@/components/ui/depot-order-button';
 
 const serviceSlug = (name: string) => name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -27,6 +28,7 @@ export function ServiceCatalog({ services, limit }: { services: Service[]; limit
 		const requestedCategory = new URLSearchParams(window.location.search).get('category');
 		if (requestedCategory && categories.includes(requestedCategory)) setCategory(requestedCategory);
 	}, [categories]);
+	useEffect(() => { setQuery(new URLSearchParams(window.location.search).get('q') ?? ''); }, []);
 	return <>
 		<div className="tk-catalog-tools">
 			<div className="tk-category-list" aria-label="Filter services by category">{categories.map((item) => <button type="button" key={item} aria-pressed={category === item} className={category === item ? 'is-active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</div>
@@ -51,27 +53,44 @@ export function ServiceDiscovery({ services, settings, heroImages = [] }: { serv
 	const [city, setCity] = useState(settings.locationCity);
 	useEffect(() => { const saved = window.localStorage.getItem('techfixkaro-location'); if (saved && saved !== 'Near me') setCity(saved); }, [settings.locationCity]);
 	const serviceCategories = [...new Set(services.map((service) => service.category?.trim()).filter((category): category is string => Boolean(category)))].slice(0, 8);
+	const quickServices = useMemo(() => {
+		const preferred = [/cctv|security|camera/, /laptop|notebook|macbook/, /computer|desktop|pc/, /network|wi.?fi|router/];
+		const chosen = preferred.map((pattern) => services.find((service) => pattern.test(`${service.name} ${service.category} ${service.icon}`)));
+		return [...new Set([...chosen.filter((service): service is Service => Boolean(service)), ...services])].slice(0, 4);
+	}, [services]);
+	const minPrice = services.filter((service) => service.price_type === 'starting' && Number(service.price_amount) > 0).reduce<number | null>((lowest, service) => {
+		const amount = Number(service.price_amount);
+		return lowest === null || amount < lowest ? amount : lowest;
+	}, null);
+	const images = heroImages.length ? heroImages : FALLBACK_HERO_IMAGES;
 	return <div className="tk-home">
-		<section className="tk-hero" id="home" aria-labelledby="tk-hero-title">
-			<div className="tk-hero-copy">
-				<h1 id="tk-hero-title" aria-label="IT and security services for home and business.">
-					<span aria-hidden="true">
-						<span className="tk-hero-w">IT</span>{' '}
-						<span className="tk-hero-w" style={{ animationDelay: '60ms' }}>and</span>{' '}
-						<span className="tk-hero-w tk-hero-w--lime" style={{ animationDelay: '120ms' }}>security</span>{' '}
-						<span className="tk-hero-w" style={{ animationDelay: '180ms' }}>services</span>
-						<br />
-						<span className="tk-hero-w" style={{ animationDelay: '240ms' }}>for</span>{' '}
-						<span className="tk-hero-w" style={{ animationDelay: '300ms' }}>home</span>{' '}
-						<span className="tk-hero-w" style={{ animationDelay: '360ms' }}>and</span>{' '}
-						<span className="tk-hero-w" style={{ animationDelay: '420ms' }}>business.</span>
-					</span>
-				</h1>
-				<p className="tk-hero-lead">From CCTV installation to laptop repair, choose the service you need and send one request to our team.</p>
-				<div className="tk-hero-actions"><a className="tk-button tk-button-lime" href="#services">Browse services</a><a className="tk-button tk-button-ghost" href="/lead">Request a callback</a></div>
-				<div className="tk-hero-meta"><span>{city} and nearby areas</span><span>Service team: {settings.registeredName}</span></div>
+		<section className="tk-hero tk-redesign-hero" id="home" aria-labelledby="tk-hero-title">
+			<div className="tk-redesign-hero-inner">
+				<div className="tk-redesign-copy">
+					<div className="tk-redesign-live"><i aria-hidden="true"/> <span className="tk-redesign-live-desktop">LIVE · {city.toUpperCase()} DOORSTEP &amp; PAN-INDIA PROJECTS</span><span className="tk-redesign-live-mobile">LIVE · {city.toUpperCase()} DOORSTEP</span></div>
+					<h1 id="tk-hero-title">IT and <span>security</span> services for home and business.</h1>
+					<p className="tk-redesign-lead tk-redesign-lead-desktop">From CCTV installation to laptop repair, pick the service you need and book a verified Tecelix technician to your doorstep.</p>
+					<p className="tk-redesign-lead tk-redesign-lead-mobile">Book a verified Tecelix technician for CCTV, laptop, or network repair. Save 12–20% on advance payment (no discount after service).</p>
+					<form className="tk-redesign-search" action="/services" method="get">
+						<label className="tk-redesign-search-input"><span className="sr-only">Find a service</span><Search size={19} aria-hidden="true"/><input type="search" name="q" placeholder="Search CCTV setup, laptop repair, Wi-Fi..."/></label>
+						<div className="tk-redesign-search-actions"><button type="submit">Browse services</button><a href="/lead">Callback</a></div>
+						<div className="tk-redesign-search-foot"><span>Need urgent help? <a href="/lead">Request 15-min callback</a></span><span>Matching {city} doorstep services</span></div>
+					</form>
+					<div className="tk-redesign-quick-head"><span><span className="tk-redesign-quick-desktop">POPULAR SERVICES · STARTING PRICES</span><span className="tk-redesign-quick-mobile">CORE SERVICES</span></span><a href="/services"><span className="tk-redesign-quick-desktop">View all {services.length} services</span><span className="tk-redesign-quick-mobile">All {services.length}</span> <ArrowUpRight size={14}/></a></div>
+					<div className="tk-redesign-quick-grid">{quickServices.map((service) => {
+						const Icon = getServiceIcon(service.icon);
+						const price = service.price_type === 'starting' && Number(service.price_amount) > 0 ? `From ₹${Number(service.price_amount).toLocaleString('en-IN')}` : 'Contact for pricing';
+						const context = `${service.name} ${service.category} ${service.icon}`.toLowerCase();
+						const descriptor = /cctv|security|camera/.test(context) ? 'Home & Office' : /laptop|notebook|macbook/.test(context) ? 'Same-day fix' : /computer|desktop|pc/.test(context) ? 'Diagnostics' : /network|wi.?fi|router/.test(context) ? 'Office setup' : service.category ?? 'Technology support';
+						return <a href={`/services/${serviceSlug(service.name)}`} className="tk-redesign-quick-card" key={service.id}><Icon size={21} aria-hidden="true"/><span><strong>{service.name}</strong><small>{price}<span className="tk-redesign-service-descriptor"> · {descriptor}</span></small></span><ChevronRight size={17} aria-hidden="true"/></a>;
+					})}</div>
+				</div>
+				<div className="tk-redesign-proof">
+					<div className="tk-redesign-photo"><HeroPhoto images={images}/><div className="tk-redesign-photo-caption"><span><small className="tk-redesign-photo-desktop">ON-SITE SERVICE · {city.toUpperCase()}</small><small className="tk-redesign-photo-mobile">VERIFIED ON-SITE</small><strong className="tk-redesign-photo-desktop">Verified Tecelix Solutions Engineers</strong><strong className="tk-redesign-photo-mobile">Tecelix Solutions Engineers</strong></span><b><ShieldCheck size={15}/> <span className="tk-redesign-photo-desktop">60–90 min</span><span className="tk-redesign-photo-mobile">60–90 min</span></b></div></div>
+					<div className="tk-redesign-trust-grid"><article><small>STARTING AT</small><strong>{minPrice === null ? 'Ask us' : `₹${minPrice.toLocaleString('en-IN')}`}</strong><span>Doorstep visit</span></article><article className="tk-redesign-advance"><small>ADVANCE PAY</small><strong>10–20% Off</strong><span>No discount after service</span></article><article className="tk-redesign-coverage"><small>COVERAGE</small><strong>{serviceCategories.length} Categories</strong><span>{services.length} active services</span></article></div>
+					<div className="tk-redesign-warranty"><ShieldCheck size={17}/><span>30-day warranty on repairs &amp; setup</span><b>{settings.registeredName}</b></div>
+				</div>
 			</div>
-			<HeroOpsPanel services={services} city={city} heroImages={heroImages} />
 		</section>
 		{serviceCategories.length > 0 && <section className="tk-category-feature" aria-labelledby="tk-category-feature-title">
 			<div className="tk-category-feature-main">

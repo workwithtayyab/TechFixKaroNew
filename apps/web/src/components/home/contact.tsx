@@ -103,7 +103,7 @@ export function Contact({ services, settings, variant = 'home' }: { services: Se
 			`Preferred time: ${CONTACT_TIMES.find((item) => item.value === time)?.label ?? time}`,
 			`Request details: ${String(data.get('message') ?? '').trim()}`,
 		].join('\n');
-		window.location.assign(whatsappUrl({ phone: '+91 9321786207', text: message }));
+		window.location.assign(whatsappUrl({ phone: settings.contactPhone, text: message }));
 	};
 
 	useEffect(() => {
@@ -127,14 +127,16 @@ export function Contact({ services, settings, variant = 'home' }: { services: Se
 						{isContactPage ? <>
 							<div className="contact-channel-list">
 								<a href={mailtoHref({ email: settings.contactEmail })}><span className="contact-channel-icon"><Mail size={19}/></span><span><small>Support email</small><strong>{settings.contactEmail}</strong></span></a>
-								<a href="https://wa.me/919321786207" target="_blank" rel="noopener noreferrer"><span className="contact-channel-icon"><MessageCircle size={19}/></span><span><small>WhatsApp support</small><strong>+91 93217 86207</strong></span></a>
+								<a href={mailtoHref({ email: settings.vtechBazaarEmail })}><span className="contact-channel-icon"><Mail size={19}/></span><span><small>VtechBazaar email</small><strong>{settings.vtechBazaarEmail}</strong></span></a>
+								<a href={whatsappUrl({ phone: settings.contactPhone })} target="_blank" rel="noopener noreferrer"><span className="contact-channel-icon"><MessageCircle size={19}/></span><span><small>WhatsApp support</small><strong>{settings.contactPhone}</strong></span></a>
 								<a href={telHref(settings.contactPhone)}><span className="contact-channel-icon"><Phone size={19}/></span><span><small>Customer care</small><strong>{settings.contactPhone}</strong></span></a>
 							</div>
-							<div className="contact-address"><small>Company address</small><strong>{settings.locationCity}, {settings.serviceCoverage}</strong></div>
+							<div className="contact-address"><small>Registered office</small><strong>{settings.headOffice}</strong></div>
 						</> : <>
 							<div className="location-tag"><MapPin size={18} /><span>{settings.locationCity}<br /><small>Service coverage: {settings.serviceCoverage}</small></span></div>
 							<div className="contact-details">
 								<a href={mailtoHref({ email: settings.contactEmail })}><Mail size={18} />{settings.contactEmail}</a>
+								<a href={mailtoHref({ email: settings.vtechBazaarEmail })}><Mail size={18} />{settings.vtechBazaarEmail}</a>
 								<a href={telHref(settings.contactPhone)}><Phone size={18} />{settings.contactPhone}</a>
 							</div>
 							<div className="contact-note">Your enquiry is handled by<br /><em>{settings.registeredName}</em></div>

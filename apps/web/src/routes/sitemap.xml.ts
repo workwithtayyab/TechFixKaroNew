@@ -7,7 +7,7 @@ type SitemapEntry = {
 	lastmod?: string;
 };
 
-const STATIC_PATHS = ['/', '/about', '/privacy', '/terms', '/login'];
+const STATIC_PATHS = ['/', '/services', '/contact', '/lead', '/about', '/why-choose-us', '/privacy', '/terms'];
 
 function escapeXml(value: string): string {
 	return value
@@ -44,8 +44,12 @@ function serializeSitemap(origin: string, entries: SitemapEntry[]): string {
  * again in the same change that removes the collection.
  */
 async function getDynamicEntries(): Promise<SitemapEntry[]> {
-	const services = await pool.query<{ name: string }>('SELECT name FROM services WHERE is_active = true ORDER BY ordering ASC, name ASC');
-	return services.rows.map(({ name }) => ({ path: `/services/${name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` }));
+	try {
+		const services = await pool.query<{ name: string }>('SELECT name FROM services WHERE is_active = true ORDER BY ordering ASC, name ASC');
+		return services.rows.map(({ name }) => ({ path: `/services/${name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` }));
+	} catch {
+		return [];
+	}
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

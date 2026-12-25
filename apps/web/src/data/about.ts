@@ -99,7 +99,7 @@ export const groupCompanies = [
 			'Electric work solutions, gadgets, and smart devices',
 			'Secure payments, fast delivery, customer reviews, best sellers & new arrivals',
 		],
-		website: 'https://www.vtechbazaar.com',
+		website: 'https://vtechbazaar.com',
 	},
 	{
 		name: 'TechFixKaro',
@@ -113,6 +113,6 @@ export const groupCompanies = [
 			'Networking: LAN/fiber cabling, enterprise Wi-Fi, router/firewall setup',
 			'On-Site Support: Quick response across Mumbai, Navi Mumbai, Thane + project sites',
 		],
-		website: 'https://www.techfixkaro.com',
+		website: 'https://techfixkaro.com',
 	},
 ];

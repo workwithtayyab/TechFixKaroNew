@@ -23,9 +23,27 @@ export async function loader({ params }: Route.LoaderArgs) {
 
 export function meta({ matches, location }: Route.MetaArgs) {
 	const slugName = location.pathname.split('/').filter(Boolean).at(-1)?.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ') || 'Service';
+	const service = (matches.find((match) => match.id === 'routes/services.$slug')?.loaderData as { service?: Service } | undefined)?.service;
+	const serviceDescription = service
+		? `${service.name}: ${service.description?.trim() || 'Learn about the service, starting price, and booking steps.'} Available in Mumbai and nearby areas.`
+		: '';
+	const description = serviceDescription.length > 160
+		? `${serviceDescription.slice(0, 157).replace(/\s+\S*$/, '')}…`
+		: serviceDescription;
 	return seo({ matches, location }, {
-		title: `${slugName} | TechFixKaro`,
-		description: `Learn about the scope, pricing considerations, service area, and next steps for ${slugName} from TechFixKaro.`,
+		title: `${service?.name ?? slugName} in Mumbai | TechFixKaro`,
+		description: service
+			? description
+			: `Learn about ${slugName}, service scope, pricing, and how to request a visit from TechFixKaro in Mumbai and nearby areas.`,
+		jsonLd: service ? {
+			'@context': 'https://schema.org',
+			'@type': 'Service',
+			name: service.name,
+			description: service.description,
+			serviceType: service.category || 'Technology service',
+			provider: { '@id': 'https://techfixkaro.com/#organization' },
+			areaServed: ['Mumbai', 'Navi Mumbai', 'Thane'],
+		} : undefined,
 	});
 }
 

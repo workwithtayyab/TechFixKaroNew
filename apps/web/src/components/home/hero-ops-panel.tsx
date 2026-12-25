@@ -57,7 +57,7 @@ export function HeroOpsPanel({ services, city, heroImages = [] }: { services: Se
  * to load the first image stays visible. The tile keeps its own fixed
  * dimensions, so the swap never causes layout shift.
  */
-function HeroPhoto({ images }: { images: readonly HeroImage[] }) {
+export function HeroPhoto({ images }: { images: readonly HeroImage[] }) {
 	const [index, setIndex] = useState(0);
 	const [prevIndex, setPrevIndex] = useState<number | null>(null);
 	const [loaded, setLoaded] = useState(false);

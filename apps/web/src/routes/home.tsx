@@ -7,7 +7,37 @@ import { DEFAULT_SETTINGS, type SiteSettings, mergeSettings } from '@/lib/site-s
 import type { Service } from '@/lib/service-icons';
 
 export function meta({ matches, location }: Route.MetaArgs) {
-	return seo({ matches, location }, { title: 'TechFixKaro | Technology Services', description: 'Find CCTV installation and computer and laptop servicing with TechFixKaro, part of Tecelix Solutions.' });
+	return seo({ matches, location }, {
+		title: 'CCTV, Computer & IT Services in Mumbai | TechFixKaro',
+		description: 'Explore CCTV installation, computer repair, laptop servicing, and networking from TechFixKaro in Mumbai, Navi Mumbai, and Thane.',
+		image: '/images/hero-technician.jpg',
+		jsonLd: {
+			'@context': 'https://schema.org',
+			'@type': 'Organization',
+			'@id': 'https://techfixkaro.com/#organization',
+			name: 'TechFixKaro',
+			alternateName: 'Tecelix Solutions Pvt. Ltd.',
+			url: 'https://techfixkaro.com/',
+			logo: 'https://techfixkaro.com/favicon.png',
+			telephone: '+91 7208077595',
+			email: 'info@techfixkaro.com',
+			sameAs: ['https://vtechbazaar.com/'],
+			address: {
+				'@type': 'PostalAddress',
+				streetAddress: 'Shop No. 793, Samrat Ashok Nagar, M.C. Chagla Marg, Chakala Road, Vile Parle East',
+			addressLocality: 'Mumbai',
+			addressRegion: 'Maharashtra',
+			postalCode: '400099',
+			addressCountry: 'IN',
+			},
+			areaServed: [
+				{ '@type': 'City', name: 'Mumbai' },
+				{ '@type': 'City', name: 'Navi Mumbai' },
+				{ '@type': 'City', name: 'Thane' },
+				{ '@type': 'Country', name: 'India', description: 'Project support' },
+			],
+		},
+	});
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

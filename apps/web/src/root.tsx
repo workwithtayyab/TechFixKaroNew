@@ -49,9 +49,10 @@ export const links: Route.LinksFunction = () => [
 export function loader({ request }: Route.LoaderArgs) {
 	const origin = siteOrigin(request);
 	const nonce = request.headers.get('x-csp-nonce') ?? undefined;
+	const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined;
 
 	return data(
-		{ origin, nonce },
+		{ origin, nonce, googleVerification },
 		{ headers: { Link: `<${origin}/sitemap.xml>; rel="sitemap"; type="application/xml"` } },
 	);
 }
@@ -74,6 +75,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
+				{loaderData?.googleVerification && <meta name="google-site-verification" content={loaderData.googleVerification} />}
 				<Meta />
 				<Links nonce={nonce} />
 				<HorizonsPreviewScripts nonce={nonce} />

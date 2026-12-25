@@ -21,7 +21,7 @@ export default function PrivacyPage() {
 			<h2>Your choices and requests</h2>
 			<p>You may contact us to ask about, correct, or request deletion of information you submitted, or to withdraw consent where applicable. Withdrawal does not affect processing already carried out. We may need to retain some information where the law requires it or it is needed to address an existing service request.</p>
 			<h2>Contact</h2>
-			<p>For privacy questions or requests, email <a href="mailto:info@techfixkaro.com">info@techfixkaro.com</a> or call <a href="tel:+917208077595">+91 72080 77595</a>. Please do not include sensitive personal information in an enquiry unless it is necessary for your request.</p>
+			<p>For privacy questions or requests, email <a href="mailto:info@techfixkaro.com">info@techfixkaro.com</a> or call <a href="tel:+917208077595">+91 7208077595</a>. Tecelix Solutions Pvt. Ltd.’s registered office is Shop No. 793, Samrat Ashok Nagar, M.C. Chagla Marg, Chakala Road, Vile Parle East, Mumbai, Maharashtra 400099, India. Please do not include sensitive personal information in an enquiry unless it is necessary for your request.</p>
 			<p>This notice describes the website enquiry process. Tecelix may provide additional notices for specific products or services. We may update this notice when our practices change.</p>
 		</LegalPage>
 	);

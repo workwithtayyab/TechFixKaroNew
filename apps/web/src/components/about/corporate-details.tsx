@@ -38,6 +38,11 @@ export function CorporateDetails({ settings }: { settings: SiteSettings }) {
 						<span className="detail-label">Email</span>
 						<span className="detail-value">{settings.contactEmail}</span>
 					</a>
+					<a className="detail-link" href={mailtoHref({ email: settings.vtechBazaarEmail })}>
+						<span className="detail-icon"><Mail size={18} /></span>
+						<span className="detail-label">VtechBazaar Email</span>
+						<span className="detail-value">{settings.vtechBazaarEmail}</span>
+					</a>
 					<a className="detail-link" href={settings.website.replace(/^http:\/\//i, 'https://')} target="_blank" rel="noopener noreferrer">
 						<span className="detail-icon"><Globe size={18} /></span>
 						<span className="detail-label">Website</span>

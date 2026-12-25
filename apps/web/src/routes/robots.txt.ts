@@ -91,8 +91,10 @@ function publishedRules(origin: string): string[] {
 
 export function loader({ request }: Route.LoaderArgs) {
 	const origin = siteOrigin(request);
-	const { hostname } = new URL(origin);
-	const isUnpublished = UNPUBLISHED_HOST_SUFFIXES.some(suffix => hostname.endsWith(suffix));
+	const requestHostname = new URL(request.url).hostname.toLowerCase();
+	const canonicalHostname = new URL(origin).hostname.toLowerCase();
+	const isUnpublished = UNPUBLISHED_HOST_SUFFIXES.some(suffix => requestHostname.endsWith(suffix))
+		|| (requestHostname.endsWith('.vercel.app') && requestHostname !== canonicalHostname);
 	const lines = isUnpublished
 		? ['User-agent: *', 'Disallow: /']
 		: publishedRules(origin);

@@ -5,7 +5,7 @@ import { seo } from '@/lib/seo';
 import { ArrowRight } from 'lucide-react';
 
 export function meta({ matches, location }: Route.MetaArgs) {
-	return seo({ matches, location }, { title: 'Admin Sign In · TechFixKaro', description: 'Sign in to the TechFixKaro admin panel to manage service listings.' });
+	return seo({ matches, location }, { title: 'Admin Sign In · TechFixKaro', description: 'Sign in to the TechFixKaro admin panel to manage service listings.', noindex: true });
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

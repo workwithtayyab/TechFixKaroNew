@@ -1,5 +1,5 @@
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '0.0.0.0', '[::1]']);
-const DEFAULT_SITE_ORIGIN = 'https://www.techfixkaro.com';
+const DEFAULT_SITE_ORIGIN = 'https://techfixkaro.com';
 
 /**
  * The public origin of this site, e.g. `https://example.com`. Use it for

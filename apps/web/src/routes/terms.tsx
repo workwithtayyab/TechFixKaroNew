@@ -17,7 +17,7 @@ export default function TermsPage() {
 			<h2>Content and availability</h2>
 			<p>We may update website content or availability from time to time. To the extent permitted by applicable law, the website is provided without a guarantee that it will always be available, error-free, or suitable for a particular purpose. These website terms do not replace any written terms agreed for a specific product or service.</p>
 			<h2>Contact</h2>
-			<p>Questions about these terms can be sent to <a href="mailto:info@techfixkaro.com">info@techfixkaro.com</a>.</p>
+			<p>Questions about these terms can be sent to <a href="mailto:info@techfixkaro.com">info@techfixkaro.com</a> or <a href="mailto:info@vtechbazaar.com">info@vtechbazaar.com</a>, or by calling <a href="tel:+917208077595">+91 7208077595</a>. Registered office: Shop No. 793, Samrat Ashok Nagar, M.C. Chagla Marg, Chakala Road, Vile Parle East, Mumbai, Maharashtra 400099, India.</p>
 		</LegalPage>
 	);
 }

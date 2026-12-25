@@ -100,7 +100,7 @@ const SERVICE_KEYWORDS: [string, string][] = [
 type Intent =
 	| { type: 'greeting' }
 	| { type: 'services' }
-	| { type: 'pricing' }
+	| { type: 'pricing'; serviceName?: string | null }
 	| { type: 'create_enquiry'; serviceName: string | null }
 	| { type: 'check_status' }
 	| { type: 'appointment_windows' }
@@ -127,7 +127,7 @@ function resolveIntentDeterministic(text: string): Intent {
 	}
 	if (has('how much', 'cost', 'price', 'pricing', 'charge', 'rate', 'quote', 'estimate', 'budget')) {
 		const service = detectService(lower);
-		return service ? { type: 'create_enquiry', serviceName: service } : { type: 'pricing' };
+		return { type: 'pricing', serviceName: service };
 	}
 	if (has('i want', 'i need', 'i would like', 'book', 'install', 'repair', 'fix', 'setup', 'set up', 'interested in')) {
 		const service = detectService(lower);
@@ -156,7 +156,7 @@ function shapeFromClaude(cls: { intent: string; faqTopic: string | null; service
 		case 'services':
 			return { type: 'services' };
 		case 'pricing':
-			return cls.serviceName ? { type: 'create_enquiry', serviceName: cls.serviceName } : { type: 'pricing' };
+			return { type: 'pricing', serviceName: cls.serviceName };
 		case 'create_enquiry':
 			return { type: 'create_enquiry', serviceName: cls.serviceName };
 		case 'check_status':
@@ -170,7 +170,9 @@ function shapeFromClaude(cls: { intent: string; faqTopic: string | null; service
 	}
 }
 
-const ok = (response: string) => Response.json({ response }, { headers: noStore });
+const ok = (response: string, links?: { label: string; href: string }[]) => Response.json({ response, links: links ?? [] }, { headers: noStore });
+
+const serviceSlug = (name: string) => name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export async function action({ request }: ActionFunctionArgs) {
 	const ip = clientAddress(request) || 'unknown';
@@ -273,7 +275,7 @@ export async function action({ request }: ActionFunctionArgs) {
 									: '';
 						return `• ${row.name}${row.description ? ` — ${row.description}` : ''}${price}`;
 					});
-					return ok(`Here is what we offer:\n${lines.join('\n')}\n\nTell me which one you need and I will set up your enquiry.`);
+					return ok(`Here is what we offer:\n${lines.join('\n')}\n\nTell me which one you need and I will help you book it.`, rows.map((row) => ({ label: row.name, href: `/services/${serviceSlug(row.name)}` })));
 				} catch {
 					return ok('Our services include CCTV camera installation, computer and laptop repair, network and WiFi setup, data recovery, IT support contracts, door access and biometric systems.');
 				}
@@ -281,6 +283,19 @@ export async function action({ request }: ActionFunctionArgs) {
 
 			case 'pricing': {
 				const coverage = coverageOf(settings) ? ` We cover ${coverageOf(settings).toLowerCase()}.` : '';
+				const serviceName = intent.serviceName ?? detectService(message.toLowerCase());
+				if (serviceName) {
+					try {
+						const result = await pool.query<{ name: string; price_amount: number | string | null; price_type: string }>(
+							'SELECT name, price_amount, price_type FROM services WHERE is_active AND LOWER(name) = LOWER($1) LIMIT 1', [serviceName],
+						);
+						const service = result.rows[0];
+						if (service) {
+							const price = service.price_type === 'starting' && Number(service.price_amount) > 0 ? `Starting at ₹${Number(service.price_amount).toLocaleString('en-IN')}.` : service.price_type === 'on_request' ? 'Pricing is confirmed after we understand the job.' : 'Please contact us for current pricing.';
+							return ok(`${service.name}: ${price}${coverage} View the service details below.`, [{ label: `View ${service.name}`, href: `/services/${serviceSlug(service.name)}` }]);
+						}
+					} catch { /* Continue with the general pricing answer. */ }
+				}
 				return ok(
 					`Pricing depends on the service and the size of the job.${coverage} Ask me "how much for CCTV installation" (or another service) and I will create an enquiry — our team then sends you an exact quote. You can also see "from" prices when you ask "what services do you offer".`,
 				);
@@ -350,11 +365,49 @@ export async function action({ request }: ActionFunctionArgs) {
 			}
 
 			case 'create_enquiry': {
+				let serviceLinks: { label: string; href: string }[] = [];
+				let servicePriceNote = '';
+				if (intent.serviceName) {
+					try {
+						const service = await pool.query<{ name: string; price_amount: number | string | null; price_type: string }>(
+							'SELECT name, price_amount, price_type FROM services WHERE is_active AND LOWER(name) = LOWER($1) LIMIT 1', [intent.serviceName],
+						);
+						const row = service.rows[0];
+						if (row) {
+							serviceLinks = [{ label: `View ${row.name}`, href: `/services/${serviceSlug(row.name)}` }];
+							servicePriceNote = row.price_type === 'starting' && Number(row.price_amount) > 0 ? ` ${row.name} starts at ₹${Number(row.price_amount).toLocaleString('en-IN')}.` : row.price_type === 'on_request' ? ` ${row.name} pricing is confirmed after we understand the job.` : '';
+						}
+					} catch { /* The enquiry can still be collected without catalogue details. */ }
+				}
+				const booking = body.booking && typeof body.booking === 'object' && !Array.isArray(body.booking) ? body.booking as Record<string, unknown> : null;
+				if (booking) {
+					const name = typeof booking.name === 'string' ? booking.name.trim().slice(0, 200) : '';
+					const email = typeof booking.email === 'string' ? booking.email.toLowerCase().trim().slice(0, 320) : '';
+					const phone = typeof booking.phone === 'string' ? booking.phone.trim().slice(0, 40) : '';
+					const area = typeof booking.area === 'string' ? booking.area.trim().slice(0, 200) : '';
+					const preferred = typeof booking.preferred === 'string' ? booking.preferred.trim().slice(0, 120) : '';
+					const serviceName = typeof booking.service === 'string' ? booking.service.trim().slice(0, 200) : '';
+					if (!booking.consent) return Response.json({ error: 'Please agree to the privacy notice before sending your booking request.' }, { status: 400, headers: noStore });
+					if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || phone.length < 7 || !area || !preferred || !serviceName) {
+						return Response.json({ error: 'Complete each booking field with a valid name, email, phone, service, area, and preferred time.' }, { status: 400, headers: noStore });
+					}
+					try {
+						const insert = await pool.query<{ id: string }>(
+							`INSERT INTO enquiries (name, email, phone, service_name, service_area, preferred_contact_time, message, privacy_consent)
+							 VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE) RETURNING id`,
+							[name, email, phone, serviceName, area, preferred, `[via guided chat booking] Service: ${serviceName}; area: ${area}; preferred visit: ${preferred}`],
+						);
+						return ok(`Thanks, ${name}. Your ${serviceName} booking request is sent (reference ${(insert.rows[0] as { id: string }).id}). We will contact you to confirm availability for ${preferred}.`, [{ label: 'View service details', href: `/services/${serviceSlug(serviceName)}` }]);
+					} catch (error) {
+						logger.error('Guided chat booking insert failed', error instanceof Error ? error : String(error));
+						return Response.json({ error: 'We could not save the booking request. Please retry or contact us on WhatsApp.' }, { status: 503, headers: noStore });
+					}
+				}
 				if (!customerName || customerName.length < 2) {
-					return ok('Almost there — tell me your name and I will create the enquiry.');
+					return ok(`${servicePriceNote} Almost there — tell me your name and I will create the enquiry.`, serviceLinks);
 				}
 				if (!customerEmail) {
-					return ok('One more detail: what email address should our team use to reply to you?');
+					return ok(`${servicePriceNote} One more detail: what email address should our team use to reply to you?`, serviceLinks);
 				}
 				if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
 					return ok('That email address does not look valid — please send the one our team should use to reach you.');
@@ -379,6 +432,7 @@ export async function action({ request }: ActionFunctionArgs) {
 					logger.info(`Chat enquiry ${id} created for ${customerEmail}`);
 					return ok(
 						`Done — your ${intent.serviceName ? `${intent.serviceName.toLowerCase()} ` : ''}request is with our team (reference ${id}). They will contact you at ${customerEmail} to confirm details and timing. If you want a visit slot, ask me "book a visit" next.`,
+						serviceLinks,
 					);
 				} catch (error) {
 					logger.error('Chat enquiry insert failed', error instanceof Error ? error : String(error));

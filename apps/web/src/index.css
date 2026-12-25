@@ -2110,6 +2110,21 @@ h1,h2,h3,.service-brand{font-family:var(--tk-display);letter-spacing:-.025em}
 .chat-widget-form button:hover{background:var(--tk-olive);color:#fff}
 .chat-widget-form button:disabled{background:var(--tk-line);color:var(--tk-muted);cursor:not-allowed}
 @media(max-width:600px){.chat-widget,.chat-fab{right:12px;bottom:12px}}
+.chat-head-copy{min-width:0}.chat-online-dot{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#9fe34c;box-shadow:0 0 0 3px #9fe34c24;vertical-align:1px}
+.chat-quick-replies{display:flex;flex-wrap:wrap;gap:6px;padding:9px 12px;background:#fff;border-top:1px solid var(--tk-line)}
+.chat-quick-replies button,.chat-retry{border:1px solid var(--tk-line);border-radius:999px;padding:6px 10px;background:#fff;color:var(--tk-ink);font:600 11px var(--tk-body);cursor:pointer}
+.chat-quick-replies button:hover,.chat-retry:hover{border-color:var(--tk-olive);color:var(--tk-olive)}
+.chat-service-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.chat-service-links a{display:inline-flex;align-items:center;border-radius:8px;padding:6px 9px;background:#eef4e3;color:#3f5d17;text-decoration:none;font:600 11px var(--tk-body)}
+.chat-bubble .chat-retry{display:block;margin-top:8px}.chat-bubble time{font-variant-numeric:tabular-nums}
+.chat-booking-form{overflow:auto;max-height:52%;padding:12px;background:#fff;border-top:1px solid var(--tk-line)}
+.chat-booking-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:var(--tk-ink);font:700 13px var(--tk-body)}
+.chat-booking-close{border:0;background:transparent;color:var(--tk-muted);font-size:18px;cursor:pointer}
+.chat-booking-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chat-booking-grid label{display:grid;gap:4px;color:var(--tk-ink);font:600 10px var(--tk-body)}
+.chat-booking-grid input{width:100%;min-width:0;border:1px solid var(--tk-line);border-radius:8px;padding:8px;background:var(--tk-paper);color:var(--tk-ink);font:400 12px var(--tk-body);outline:none}.chat-booking-grid input:focus{border-color:var(--tk-olive);box-shadow:0 0 0 2px #9cce5830}
+.chat-privacy{display:flex;align-items:flex-start;gap:6px;margin:9px 0;color:var(--tk-muted);font:400 10px/1.45 var(--tk-body)}.chat-privacy input{margin:2px 0 0;accent-color:var(--tk-olive)}.chat-privacy a{color:var(--tk-olive)}
+.chat-booking-error{margin:5px 0;color:#a7372c;font:500 11px var(--tk-body)}.chat-booking-submit{width:100%;min-height:36px;border:0;border-radius:9px;background:var(--tk-ink);color:#fff;font:700 12px var(--tk-body);cursor:pointer}.chat-booking-submit:disabled{opacity:.6;cursor:wait}
+.chat-widget-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 11px;border-top:1px solid var(--tk-line);background:#fff;color:var(--tk-muted);font:400 9px/1.35 var(--tk-body)}.chat-widget-footer button{flex:none;border:0;background:transparent;color:var(--tk-olive);font:700 10px var(--tk-body);cursor:pointer}
+@media(max-width:600px){.chat-widget{height:min(680px,calc(100dvh - 24px))}.chat-booking-grid{grid-template-columns:1fr 1fr}.chat-widget-footer{font-size:8px}}
 
 /* ── Hero Images management (admin) ─────────────────────────────── */
 .hero-images-card{display:grid;gap:20px}

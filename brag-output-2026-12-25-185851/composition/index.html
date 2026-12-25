@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1920,height=1080" />
+  <title>TechFixKaro — Launch</title>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#12140f;color:#e3e3da;font-family:"Plus Jakarta Sans",sans-serif}
+    body{font-size:24px}.root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#12140f}
+    .scene{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;padding:68px 116px;background:#12140f}
+    #s2,#s3,#s4,#s5,#s6{opacity:0}.grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(100% 100% at 30% 25%,#000 18%,transparent 100%)}
+    .glow{position:absolute;width:750px;height:750px;right:-150px;bottom:-310px;border-radius:50%;background:radial-gradient(circle,#95c93d22 0%,#95c93d00 70%);pointer-events:none}
+    .brandbar{position:relative;z-index:2;height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff22;padding-bottom:19px}
+    .wordmark{font:800 31px/1 "Instrument Sans",sans-serif;letter-spacing:-1.4px;color:#e3e3da}.wordmark em{font-style:normal;color:#95c93d}.wordmark small{display:block;margin-top:7px;color:#c2c6ba;font:600 11px/1 "Spline Sans Mono",monospace;letter-spacing:2px}
+    .nav{display:flex;align-items:center;gap:30px;color:#c2c6ba;font-size:17px}.nav strong{color:#e3e3da;font-weight:700}.nav .nav-cta{padding:13px 20px;background:#95c93d;color:#12140f;border-radius:8px;font-weight:800}
+    .live{position:relative;z-index:1;display:inline-flex;align-items:center;gap:12px;margin-top:64px;padding:12px 20px;border:1px solid #48513b;border-radius:999px;background:#1e201d;color:#a9e654;font:650 16px/1 "Spline Sans Mono",monospace;letter-spacing:1.5px}
+    .live i{width:10px;height:10px;border-radius:50%;background:#a9e654;box-shadow:0 0 16px #95c93d}
+    h1,h2,h3,p{margin:0}.display{font:800 83px/1.08 "Instrument Sans",sans-serif;letter-spacing:-4px}.display span{color:#a9e654}.lead{margin-top:30px;max-width:760px;color:#c2c6ba;font-size:27px;line-height:1.55}
+    .hero-layout{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:70px;align-items:center;height:820px;margin-top:-20px}.hero-copy{padding-top:8px}.hero-photo{position:relative;overflow:hidden;height:620px;border:1px solid #48513b;border-radius:24px;background:#1e201d}.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:center 42%}.photo-cap{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:24px 26px;background:linear-gradient(0deg,#12140fff,#12140fff 48%,#12140fe8 100%);color:#e3e3da}.photo-cap small{display:block;margin-bottom:8px;color:#a9e654;font:650 13px "Spline Sans Mono",monospace;letter-spacing:1.3px}.photo-cap strong{font-size:21px}.time-pill{border:1px solid #71805c;border-radius:8px;padding:11px 14px;background:#12140f;color:#e3e3da;font-size:16px}
+    .eyebrow{color:#a9e654;font:650 16px "Spline Sans Mono",monospace;letter-spacing:1.8px;text-transform:uppercase}.headline{max-width:1100px;margin-top:32px;font:800 82px/1.08 "Instrument Sans",sans-serif;letter-spacing:-3.6px}.headline span{color:#a9e654}.description{max-width:1180px;margin-top:24px;color:#c2c6ba;font-size:27px;line-height:1.5}
+    .split{position:relative;z-index:1;display:grid;grid-template-columns:1fr 700px;gap:66px;align-items:center;height:850px}.service-visual{position:relative;height:580px;border-radius:22px;overflow:hidden;border:1px solid #48513b}.service-visual img{width:100%;height:100%;object-fit:cover;object-position:center 42%}.service-visual::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#12140feF)}.service-visual-caption{position:absolute;z-index:1;bottom:30px;left:32px;right:32px}.service-visual-caption small{color:#a9e654;font:650 14px "Spline Sans Mono",monospace;letter-spacing:1.4px}.service-visual-caption b{display:block;margin-top:10px;font-size:25px}
+    .ui-window{position:relative;z-index:1;margin-top:42px;border:1px solid #48513b;border-radius:18px;padding:25px;background:#1a1d17;box-shadow:0 22px 70px #0005}.ui-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid #3b4034}.ui-brand{font:800 21px "Instrument Sans",sans-serif;letter-spacing:-.7px}.ui-brand em{color:#95c93d;font-style:normal}.ui-city,.cart-chip{padding:9px 14px;border:1px solid #48513b;border-radius:8px;color:#c2c6ba;font-size:15px}.ui-nav{display:flex;gap:24px;color:#c2c6ba;font-size:15px}.searchbox{height:96px;margin-top:25px;display:flex;align-items:center;gap:19px;padding:0 26px;border:2px solid #95c93d;border-radius:13px;background:#12140f;color:#e3e3da;font-size:28px}.search-icon{width:25px;height:25px;border:3px solid #a9e654;border-radius:50%;position:relative}.search-icon:after{content:"";position:absolute;width:11px;height:3px;background:#a9e654;right:-9px;bottom:-5px;transform:rotate(48deg);border-radius:3px}.caret{width:3px;height:32px;background:#a9e654;animation:none}.search-hint{margin:14px 7px 0;color:#8d9483;font-size:16px}
+    .result-card{display:grid;grid-template-columns:75px 1fr auto;gap:21px;align-items:center;margin-top:24px;padding:22px;border:1px solid #465039;border-radius:13px;background:#22251e}.service-icon{width:65px;height:65px;display:grid;place-items:center;border-radius:12px;background:#2d3820;color:#a9e654;font-size:31px}.result-card strong{display:block;font-size:24px}.result-card small{display:block;margin-top:7px;color:#c2c6ba;font-size:18px}.price{font:700 18px "Spline Sans Mono",monospace;color:#dfe6ce}.small-cta{padding:14px 19px;border-radius:9px;background:#95c93d;color:#12140f;font-size:18px;font-weight:800}
+    .section-row{display:flex;justify-content:space-between;align-items:end;margin:35px 0 22px}.section-row h2{font:800 43px "Instrument Sans",sans-serif;letter-spacing:-1.5px}.section-row span{color:#a9e654;font:600 16px "Spline Sans Mono",monospace;letter-spacing:1px}
+    .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.service-card{display:flex;align-items:center;gap:20px;padding:22px 24px;border:1px solid #454c38;border-radius:13px;background:#1d201a;min-height:112px}.service-card .service-icon{width:58px;height:58px;flex:none}.service-card strong{font-size:22px}.service-card small{display:block;margin-top:6px;color:#b9bdb2;font-size:16px}.chevron{margin-left:auto;color:#a9e654;font-size:28px}
+    .checkout-layout{position:relative;z-index:1;display:grid;grid-template-columns:1fr 690px;gap:45px;align-items:center;height:850px}.checkout-title{font:800 62px/1.08 "Instrument Sans",sans-serif;letter-spacing:-2.5px}.checkout-title span{color:#a9e654}.trust-copy{margin-top:22px;max-width:790px;color:#c2c6ba;font-size:24px;line-height:1.5}.checkout-card{padding:30px;border:1px solid #48513b;border-radius:18px;background:#1d201a}.checkout-card h3{font-size:27px}.checkout-line{display:flex;align-items:center;justify-content:space-between;margin-top:23px;padding:18px 0;border-top:1px solid #3b4034;border-bottom:1px solid #3b4034}.checkout-line strong{font-size:20px}.checkout-line span{font:700 17px "Spline Sans Mono",monospace}.payment-note{display:flex;gap:16px;align-items:flex-start;padding:18px;margin-top:20px;border-radius:11px;background:#29341e;border:1px solid #425a2a}.checkmark{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:#95c93d;color:#12140f;font-weight:900}.payment-note strong{font-size:19px}.payment-note p{margin-top:5px;color:#d2d8c9;font-size:16px;line-height:1.45}.request-button{margin-top:22px;padding:17px 22px;border-radius:9px;background:#95c93d;color:#12140f;text-align:center;font-size:19px;font-weight:850}
+    .close-layout{position:relative;z-index:1;height:850px;display:grid;grid-template-columns:1fr 700px;gap:90px;align-items:center}.close-photo{height:560px;border-radius:22px;overflow:hidden;border:1px solid #48513b}.close-photo img{width:100%;height:100%;object-fit:cover;object-position:center 42%}.close-line{font:800 78px/1.06 "Instrument Sans",sans-serif;letter-spacing:-3.5px}.close-line span{color:#a9e654}.close-url{display:inline-block;margin-top:33px;padding:17px 22px;border-radius:9px;background:#95c93d;color:#12140f;font-size:25px;font-weight:800}.close-caption{margin-top:22px;color:#c2c6ba;font-size:20px}
+    .music-credit{position:absolute;left:116px;bottom:30px;z-index:3;color:#8b9180;font:500 11px "Spline Sans Mono",monospace;letter-spacing:.15px}
+    @keyframes blink{50%{opacity:0}}
+  </style>
+</head>
+<body>
+  <main id="root" class="root" data-composition-id="main" data-width="1920" data-height="1080" data-start="0" data-duration="30">
+    <section id="s1" class="scene">
+      <div class="grid" data-layout-ignore></div><div class="glow" data-layout-ignore></div>
+      <header class="brandbar reveal"><div class="wordmark">TechFix<em>Karo</em><small>BY TECELIX SOLUTIONS</small></div><div class="nav"><span>Services</span><span>About</span><span>Contact</span><span class="nav-cta">Request callback ↗</span></div></header>
+      <div class="hero-layout">
+        <div class="hero-copy"><div class="live reveal"><i></i> LIVE · MUMBAI DOORSTEP</div><h1 class="display reveal" style="margin-top:34px">Tech trouble?<br/><span>Bring the fix</span><br/>to your door.</h1><p class="lead reveal">Verified Tecelix technicians for the technology your home and business rely on.</p></div>
+        <figure class="hero-photo reveal"><img src="assets/technician-cctv.png" alt="Technician installing a security camera"/><figcaption class="photo-cap"><span><small>ON-SITE SERVICE · MUMBAI</small><strong>Verified Tecelix Solutions Engineers</strong></span><span class="time-pill">◉ &nbsp; 60–90 min</span></figcaption></figure>
+      </div>
+    </section>
+    <section id="s2" class="scene">
+      <div class="grid" data-layout-ignore></div><div class="glow" data-layout-ignore></div>
+      <header class="brandbar reveal"><div class="wordmark">TechFix<em>Karo</em><small>BY TECELIX SOLUTIONS</small></div><div class="nav"><span>Services</span><span>About</span><span>Contact</span><span class="nav-cta">Request callback ↗</span></div></header>
+      <div class="split"><div><p class="eyebrow reveal">LIVE · MUMBAI DOORSTEP &amp; PAN-INDIA PROJECTS</p><h2 class="headline reveal">IT and <span>security</span> services for home and business.</h2><p class="description reveal">From CCTV installation to laptop repair, pick the service you need and book a verified Tecelix technician to your doorstep.</p><div class="ui-window reveal"><div class="ui-top"><span class="ui-brand">TechFix<em>Karo</em></span><span class="ui-city">⌖ &nbsp; Mumbai</span><span class="ui-nav">Services &nbsp;&nbsp; About &nbsp;&nbsp; Contact</span><span class="cart-chip">▢ &nbsp; Cart &nbsp; 0</span></div><div class="searchbox"><span class="search-icon"></span><span>Search CCTV setup, laptop repair, Wi-Fi...</span></div><div class="search-hint">Need urgent help? &nbsp;<b style="color:#a9e654">Request 15-min callback</b></div></div></div>
+        <div class="service-visual reveal"><img src="assets/technician-cctv.png" alt="CCTV technician at work"/><div class="service-visual-caption"><small>ON-SITE SERVICE · MUMBAI</small><b>Verified Tecelix Solutions Engineers</b></div></div>
+      </div>
+    </section>
+    <section id="s3" class="scene">
+      <div class="grid" data-layout-ignore></div><div class="glow" data-layout-ignore></div>
+      <header class="brandbar reveal"><div class="wordmark">TechFix<em>Karo</em><small>BY TECELIX SOLUTIONS</small></div><div class="nav"><span>Services</span><span>About</span><span>Contact</span><span class="nav-cta">Request callback ↗</span></div></header>
+      <div style="position:relative;z-index:1;padding:86px 82px 0"><p class="eyebrow reveal">01 / SEARCH YOUR SERVICE</p><h2 class="headline reveal" style="margin-top:24px">Find the right <span>fix.</span></h2><p class="description reveal" style="margin-top:12px">A few letters take you straight to the service you need.</p>
+        <div class="ui-window reveal" style="margin-top:44px;padding:34px"><div class="ui-top"><span class="ui-brand">Browse services</span><span class="ui-city">10 active services</span></div><div class="searchbox" id="typed-search"><span class="search-icon"></span><span id="query-text">CCTV setup</span><i class="caret"></i></div><div class="result-card" id="search-result"><div class="service-icon">◉</div><div><strong>CCTV Camera Installation</strong><small>Home &amp; office security setup</small></div><span class="small-cta">View service →</span></div><p class="search-hint">Search by service, device, or category</p></div>
+      </div>
+    </section>
+    <section id="s4" class="scene">
+      <div class="grid" data-layout-ignore></div><div class="glow" data-layout-ignore></div>
+      <header class="brandbar reveal"><div class="wordmark">TechFix<em>Karo</em><small>BY TECELIX SOLUTIONS</small></div><div class="nav"><span>Services</span><span>About</span><span>Contact</span><span class="nav-cta">Request callback ↗</span></div></header>
+      <div style="position:relative;z-index:1;padding:80px 82px 0"><p class="eyebrow reveal">02 / PICK WHAT YOU NEED</p><div class="section-row reveal"><h2>One place for everyday tech.</h2><span>POPULAR SERVICES · STARTING PRICES</span></div>
+        <div class="service-grid"><article class="service-card reveal"><span class="service-icon">◉</span><span><strong>CCTV Camera Installation</strong><small>Home &amp; office security</small></span><span class="chevron">›</span></article><article class="service-card reveal"><span class="service-icon">▱</span><span><strong>Laptop Repair Services</strong><small>Repair and maintenance</small></span><span class="chevron">›</span></article><article class="service-card reveal"><span class="service-icon">⌁</span><span><strong>Network &amp; WiFi Setup</strong><small>Home and office connectivity</small></span><span class="chevron">›</span></article><article class="service-card reveal"><span class="service-icon">▣</span><span><strong>Computer Repair &amp; Maintenance</strong><small>Diagnostics and support</small></span><span class="chevron">›</span></article></div>
+      </div>
+    </section>
+    <section id="s5" class="scene">
+      <div class="grid" data-layout-ignore></div><div class="glow" data-layout-ignore></div>
+      <header class="brandbar reveal"><div class="wordmark">TechFix<em>Karo</em><small>BY TECELIX SOLUTIONS</small></div><div class="nav"><span>Services</span><span>About</span><span>Contact</span><span class="nav-cta">Request callback ↗</span></div></header>
+      <div class="checkout-layout"><div><p class="eyebrow reveal">03 / BOOK WITH CLARITY</p><h2 class="checkout-title reveal" style="margin-top:25px">A clear next step.<br/><span>No payment surprise.</span></h2><p class="trust-copy reveal">Add a service, request a visit, and pay in cash after the work is complete.</p><div class="live reveal" style="margin-top:34px">✓ &nbsp; 30-DAY WARRANTY ON REPAIRS &amp; SETUP</div></div>
+        <div class="checkout-card reveal"><div class="eyebrow" style="font-size:13px">YOUR SERVICE REQUEST</div><h3 style="margin-top:13px">Order summary</h3><div class="checkout-line"><strong>CCTV Camera Installation</strong><span>Added ✓</span></div><div class="payment-note"><span class="checkmark">✓</span><div><strong>Cash payment after service</strong><p>No online payment is collected. Pay after the service is completed.</p></div></div><div class="request-button">Request a visit &nbsp; ↗</div></div>
+      </div>
+    </section>
+    <section id="s6" class="scene">
+      <div class="grid" data-layout-ignore></div><div class="glow" data-layout-ignore></div>
+      <div class="close-layout"><div><p class="eyebrow reveal">TECHFIXKARO · TECELIX SOLUTIONS</p><h2 class="close-line reveal" style="margin-top:25px">Your tech,<br/><span>back on track.</span></h2><p class="close-caption reveal">Home and business technology services, at your doorstep.</p><div class="close-url reveal">techfixkaro.com ↗</div></div><div class="close-photo reveal"><img src="assets/technician-cctv.png" alt="Tecelix technician completing a service visit"/></div></div>
+      <div class="music-credit">Music: Sascha Ende · ende.app · CC BY 4.0</div>
+    </section>
+    <audio id="music" data-start="0" data-duration="30" data-track-index="10" src="assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3"></audio>
+    <audio id="search-click" data-start="10.85" data-duration="0.10" data-track-index="11" data-volume="0.62" src="assets/sfx/ui/click1.ogg"></audio>
+    <audio id="cart-confirm" data-start="18.82" data-duration="0.11" data-track-index="12" data-volume="0.58" src="assets/sfx/drop_001.ogg"></audio>
+  </main>
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({paused:true});
+    tl.set("#music",{volume:.25},0);
+    const fade = (oldId,newId,time) => {
+      tl.to(oldId,{opacity:0,scale:.99,filter:"blur(6px)",duration:.48,ease:"power2.inOut"},time);
+      tl.fromTo(newId,{opacity:0,scale:.985,filter:"blur(6px)"},{opacity:1,scale:1,filter:"blur(0px)",duration:.56,ease:"power2.inOut"},time+.02);
+    };
+    const reveal = (selector,time,y=28,duration=.56,ease="power3.out") => tl.from(selector,{y,opacity:0,duration,ease,stagger:.12},time);
+    reveal("#s1 .brandbar",.18,18,.5,"power2.out"); reveal("#s1 .live",.42,18,.55,"back.out(1.5)"); reveal("#s1 h1",.72,46,.7,"expo.out"); reveal("#s1 .lead",1.15,22,.55,"power2.out"); reveal("#s1 .hero-photo",.52,35,.7,"power3.out");
+    fade("#s1","#s2",3.48); reveal("#s2 .brandbar",3.62,15,.45,"power2.out"); reveal("#s2 .eyebrow",3.86,20,.48,"back.out(1.35)"); reveal("#s2 .headline",4.05,32,.65,"expo.out"); reveal("#s2 .description",4.35,20,.55,"power2.out"); reveal("#s2 .ui-window",4.5,28,.6,"power3.out"); reveal("#s2 .service-visual",4.25,26,.65,"power2.out");
+    fade("#s2","#s3",8.48); reveal("#s3 .brandbar",8.62,15,.45,"power2.out"); reveal("#s3 .eyebrow",8.86,18,.45,"back.out(1.35)"); reveal("#s3 .headline",9.05,30,.6,"expo.out"); reveal("#s3 .description",9.28,18,.48,"power2.out"); reveal("#s3 .ui-window",9.48,25,.6,"power3.out");
+    tl.from("#query-text",{clipPath:"inset(0 100% 0 0)",duration:.85,ease:"power1.out"},10.08);
+    tl.from("#search-result",{y:24,opacity:0,duration:.55,ease:"back.out(1.2)"},10.92);
+    fade("#s3","#s4",13.48); reveal("#s4 .brandbar",13.62,15,.45,"power2.out"); reveal("#s4 .eyebrow",13.83,17,.45,"back.out(1.35)"); reveal("#s4 .section-row",14.02,24,.54,"expo.out"); reveal("#s4 .service-card",14.25,24,.55,"power3.out");
+    fade("#s4","#s5",18.48); reveal("#s5 .brandbar",18.62,15,.45,"power2.out"); reveal("#s5 .eyebrow",18.83,17,.45,"back.out(1.35)"); reveal("#s5 .checkout-title",19.04,30,.6,"expo.out"); reveal("#s5 .trust-copy",19.32,20,.5,"power2.out"); reveal("#s5 .live",19.52,18,.5,"back.out(1.35)"); reveal("#s5 .checkout-card",19.15,28,.64,"power3.out");
+    fade("#s5","#s6",24.48); reveal("#s6 .eyebrow",24.68,18,.48,"back.out(1.35)"); reveal("#s6 .close-line",24.9,34,.65,"expo.out"); reveal("#s6 .close-caption",25.22,18,.5,"power2.out"); reveal("#s6 .close-url",25.45,20,.55,"back.out(1.4)"); reveal("#s6 .close-photo",24.72,26,.65,"power3.out");
+    tl.fromTo("#music",{volume:.25},{volume:0,duration:1.15,ease:"power1.in"},28.82);
+    window.__timelines.main = tl;
+  </script>
+</body>
+</html>

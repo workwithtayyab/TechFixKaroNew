@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "historyId": "18343b22-af55-456e-8bc9-a7c123ee3c01",
+  "currentRevision": "bb8eab1e-96f3-450d-b988-06c7b76b756a",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "7aceedd0bf70429a92b51b3574c17287dd1fad5cf5f820bf4bf2807ba6f44fd8",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/7a/7aceedd0bf70429a92b51b3574c17287dd1fad5cf5f820bf4bf2807ba6f44fd8"
+    },
+    "CLAUDE.md": {
+      "hash": "90a2f8510f7b1bd050abdcb843fd702e4618d17ee3209b92e0406c9c5330b1bc",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/90/90a2f8510f7b1bd050abdcb843fd702e4618d17ee3209b92e0406c9c5330b1bc"
+    },
+    "DESIGN.md": {
+      "hash": "f395fc611f11eba78383b69fda4a6d697a5e6d7b1d18a9822469eb515c7f332e",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/f3/f395fc611f11eba78383b69fda4a6d697a5e6d7b1d18a9822469eb515c7f332e"
+    },
+    "assets/figma-cursors.svg": {
+      "hash": "fc502bfd3a3068bdbcf9eae4e6db8d24961ade74c784f2874b087042c24dab2a",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/fc/fc502bfd3a3068bdbcf9eae4e6db8d24961ade74c784f2874b087042c24dab2a"
+    },
+    "assets/figma-logo-pieces.svg": {
+      "hash": "33d1ccf5e60c6c6860ad0d3817bd1fa21a02e165c96319ee96a56f35b39aafd7",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/33/33d1ccf5e60c6c6860ad0d3817bd1fa21a02e165c96319ee96a56f35b39aafd7"
+    },
+    "assets/figma-logo-pills.svg": {
+      "hash": "0260247a846428be258ffa69a70cb94cb03de3dd99de9cb30d5df54ae31638ba",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/02/0260247a846428be258ffa69a70cb94cb03de3dd99de9cb30d5df54ae31638ba"
+    },
+    "assets/music/cues/happy-beats-business-moves-vol-1-by-ende-dot-app.music-cues.json": {
+      "hash": "cdf23150e6a52899e4092bea88e28498314667a77f7cb18e1678b9f602f5d9ac",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/cd/cdf23150e6a52899e4092bea88e28498314667a77f7cb18e1678b9f602f5d9ac"
+    },
+    "assets/sfx/drop_001.ogg": {
+      "hash": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/69/692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af"
+    },
+    "assets/sfx/ui/click1.ogg": {
+      "hash": "59175ac17cd49a68dd736285738441287636112a84a6f7ce0d89921bda5a5360",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/59/59175ac17cd49a68dd736285738441287636112a84a6f7ce0d89921bda5a5360"
+    },
+    "assets/technician-cctv.webp": {
+      "hash": "65515d0982006be2fbef2f6be5e5f92b441f78afd78d610ab25d54aa74c7bd37",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/65/65515d0982006be2fbef2f6be5e5f92b441f78afd78d610ab25d54aa74c7bd37"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "hyperframes.lock.json": {
+      "hash": "cc4ee70b845e428621a15bbe54ebdf22c9c2497565685c9af5017fcceb2b3b2a",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/cc/cc4ee70b845e428621a15bbe54ebdf22c9c2497565685c9af5017fcceb2b3b2a"
+    },
+    "index.html": {
+      "hash": "30da3ce2d5e3f27bf7b06c26015f684fe626efd5ba4a120258c24a7576556de5",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/30/30da3ce2d5e3f27bf7b06c26015f684fe626efd5ba4a120258c24a7576556de5"
+    },
+    "meta.json": {
+      "hash": "50a0c6533d5c11c501d00b740ca48511dc721cd344d1d1b713e61103bbb5f5ad",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/50/50a0c6533d5c11c501d00b740ca48511dc721cd344d1d1b713e61103bbb5f5ad"
+    },
+    "package.json": {
+      "hash": "484801bbce9a208fb57d8e822280cb2af776b8c7a5265adcebfff5d4e211ea4a",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/48/484801bbce9a208fb57d8e822280cb2af776b8c7a5265adcebfff5d4e211ea4a"
+    },
+    "assets/music/happy-beats-business-moves-vol-1-by-ende-dot-app.mp3": {
+      "hash": "aa56ab1cdcbef6b05566c6a7c114323078580ccf6a740a9e6c6b6c4b40b4389f",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/aa/aa56ab1cdcbef6b05566c6a7c114323078580ccf6a740a9e6c6b6c4b40b4389f"
+    },
+    "assets/technician-cctv.png": {
+      "hash": "3cab9b7ca81fa0aa41b30a17fa0038bc3ba3ac7d1dcf698e20969868a280f9ab",
+      "content": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/3c/3cab9b7ca81fa0aa41b30a17fa0038bc3ba3ac7d1dcf698e20969868a280f9ab"
+    }
+  },
+  "revisions": {
+    "8c20e9c2-b8ed-43cd-8021-4f87110c19a4": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1798205996756,
+      "endedAt": 1798205996757,
+      "files": {
+        "index.html": {
+          "before": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/42/42b1042fc9cb47763d4b993f347afc75809be231d68266175e4307655dcf1cae",
+          "after": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/18/18e7a7c3ed36d5c4e2d5521e146500228bba856d1533b6d990e7d2b7ed67071f"
+        }
+      }
+    },
+    "bb8eab1e-96f3-450d-b988-06c7b76b756a": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1798206228372,
+      "endedAt": 1798206228375,
+      "files": {
+        "assets/technician-cctv.png": {
+          "before": null,
+          "after": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/3c/3cab9b7ca81fa0aa41b30a17fa0038bc3ba3ac7d1dcf698e20969868a280f9ab"
+        },
+        "index.html": {
+          "before": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/18/18e7a7c3ed36d5c4e2d5521e146500228bba856d1533b6d990e7d2b7ed67071f",
+          "after": "/Users/tayyabsalmani/.cache/hyperframes/history/18343b22-af55-456e-8bc9-a7c123ee3c01/blobs/30/30da3ce2d5e3f27bf7b06c26015f684fe626efd5ba4a120258c24a7576556de5"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "bb8eab1e-96f3-450d-b988-06c7b76b756a",
+      "id": "59e72182-0f6a-4ad0-a377-91ffc0f69367"
+    },
+    "revisions": {
+      "8c20e9c2-b8ed-43cd-8021-4f87110c19a4": [
+        {
+          "id": "109eaafb-0c9a-4948-bf4e-cfad180ff410",
+          "scope": "project",
+          "report": "/Users/tayyabsalmani/Documents/Codex/TechFixKaroNew/brag-output-2026-12-25-185851/composition/.hyperframes/artifacts/checks/109eaafb-0c9a-4948-bf4e-cfad180ff410.json",
+          "metadata": {
+            "ok": false,
+            "browserSkipped": false,
+            "options": {
+              "samples": 3,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "budget": {
+                "ms": 240000,
+                "stopAt": 1798206225339
+              },
+              "cache": false,
+              "contrast": true,
+              "craft": true,
+              "faces": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1798206003186,
+          "contentHash": "b4dfe2578435a68300a47d63813c466bbdb3632e541fa21b3401a6310b633087",
+          "revision": "8c20e9c2-b8ed-43cd-8021-4f87110c19a4",
+          "inputFingerprint": "4e4b8ce0f95fbf804fb3bc72e2aa117d7f840b7ded465bda568021edeb54dc72",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "bb8eab1e-96f3-450d-b988-06c7b76b756a": [
+        {
+          "id": "59e72182-0f6a-4ad0-a377-91ffc0f69367",
+          "scope": "scoped",
+          "report": "/Users/tayyabsalmani/Documents/Codex/TechFixKaroNew/brag-output-2026-12-25-185851/composition/.hyperframes/artifacts/checks/59e72182-0f6a-4ad0-a377-91ffc0f69367.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "scope": {
+              "range": [
+                0,
+                30
+              ],
+              "hiddenFindings": 0,
+              "notes": [
+                "Static lint, audio and unscoped runtime failures remain project-wide.",
+                "Whole-timeline motion assertions, frozen-sweep detection and craft warnings are skipped for range checks."
+              ]
+            },
+            "options": {
+              "samples": 3,
+              "range": [
+                0,
+                30
+              ],
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "budget": {
+                "ms": 240000,
+                "stopAt": 1798206456703
+              },
+              "cache": false,
+              "contrast": true,
+              "craft": true,
+              "faces": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1798206231953,
+          "contentHash": "07eb8324fc0e1e4161f9ce2a16d42f87c3e36d5f5031a6bcf1ec2ceea55aa741",
+          "revision": "bb8eab1e-96f3-450d-b988-06c7b76b756a",
+          "inputFingerprint": "59aa0735f87b8162ed3bfcaf673c26db913485e5cf207f0ee4274d36004a2cb9",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "ccade357-e373-45e6-b3b5-55ea7fab9b5c",
+        "scope": "project",
+        "report": "/Users/tayyabsalmani/Documents/Codex/TechFixKaroNew/brag-output-2026-12-25-185851/composition/.hyperframes/artifacts/checks/ccade357-e373-45e6-b3b5-55ea7fab9b5c.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": true,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "faces": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1798205823404,
+        "contentHash": "64ece66a12d4525849452d87df850562c4e2f3736d96bfcda3a761d8f79ad42a",
+        "revision": null,
+        "inputFingerprint": "1a754cf05b30ecd1e6c45318718d39a8d59616f209050d96b17c2b65b15dba42",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      },
+      {
+        "id": "079d9d61-ab1c-45c2-893d-b4738c50a309",
+        "scope": "project",
+        "report": "/Users/tayyabsalmani/Documents/Codex/TechFixKaroNew/brag-output-2026-12-25-185851/composition/.hyperframes/artifacts/checks/079d9d61-ab1c-45c2-893d-b4738c50a309.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "faces": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1798205912318,
+        "contentHash": "85f857625c6c470c3b8e003a1d95a6926d871e36cdb6e526ed16f94f42b2f399",
+        "revision": null,
+        "inputFingerprint": "1a754cf05b30ecd1e6c45318718d39a8d59616f209050d96b17c2b65b15dba42",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "8242dd4e-3662-49a3-9699-d17eb0f6a7a3",
+      "completedAt": 1798206265397,
+      "output": "/Users/tayyabsalmani/Documents/Codex/TechFixKaroNew/brag-output-2026-12-25-185851/brag.mp4",
+      "status": "completed",
+      "revision": "bb8eab1e-96f3-450d-b988-06c7b76b756a"
+    },
+    "retainedRevisions": [
+      "bb8eab1e-96f3-450d-b988-06c7b76b756a",
+      "8c20e9c2-b8ed-43cd-8021-4f87110c19a4"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}

@@ -1,0 +1,337 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 7,
+    "findings": [
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 18.771,
+        "selector": "#s4 > header:nth-of-type(1) > div:nth-of-type(1)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 122.25,
+          "top": 67.03,
+          "right": 227.97,
+          "bottom": 104.74,
+          "width": 105.72,
+          "height": 37.71
+        },
+        "containerSelector": "#s5 > header:nth-of-type(1) > div:nth-of-type(1)",
+        "text": "TechFixKaro BY TECELIX SOLUTIONS",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 122.25,
+          "y": 67.03,
+          "width": 105.72,
+          "height": 37.71
+        },
+        "firstSeen": 18.771,
+        "lastSeen": 18.771,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.771
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 18.771,
+        "selector": "#s4 > header:nth-of-type(1) > div:nth-of-type(1) > em:nth-of-type(1)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 227.97,
+          "top": 67.03,
+          "right": 291.59,
+          "bottom": 104.74,
+          "width": 63.62,
+          "height": 37.71
+        },
+        "containerSelector": "#s5 > header:nth-of-type(1) > div:nth-of-type(1) > em:nth-of-type(1)",
+        "text": "Karo",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 227.97,
+          "y": 67.03,
+          "width": 63.62,
+          "height": 37.71
+        },
+        "firstSeen": 18.771,
+        "lastSeen": 18.771,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.771
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 18.771,
+        "selector": "#s4 > header:nth-of-type(1) > div:nth-of-type(1) > small:nth-of-type(1)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 122.25,
+          "top": 106.73,
+          "right": 292.97,
+          "bottom": 120.63,
+          "width": 170.72,
+          "height": 13.9
+        },
+        "containerSelector": "#s5 > header:nth-of-type(1) > div:nth-of-type(1) > small:nth-of-type(1)",
+        "text": "BY TECELIX SOLUTIONS",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 122.25,
+          "y": 106.73,
+          "width": 170.72,
+          "height": 13.9
+        },
+        "firstSeen": 18.771,
+        "lastSeen": 18.771,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.771
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 18.771,
+        "selector": "#s4 > header:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(1)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 1326.87,
+          "top": 84.4,
+          "right": 1395.55,
+          "bottom": 106.23,
+          "width": 68.68,
+          "height": 21.83
+        },
+        "containerSelector": "#s5 > header:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(1)",
+        "text": "Services",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1326.87,
+          "y": 84.4,
+          "width": 68.68,
+          "height": 21.83
+        },
+        "firstSeen": 18.771,
+        "lastSeen": 18.771,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.771
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 18.771,
+        "selector": "#s4 > header:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(2)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 1425.33,
+          "top": 84.4,
+          "right": 1474.86,
+          "bottom": 106.23,
+          "width": 49.53,
+          "height": 21.83
+        },
+        "containerSelector": "#s5 > header:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(2)",
+        "text": "About",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1425.33,
+          "y": 84.4,
+          "width": 49.53,
+          "height": 21.83
+        },
+        "firstSeen": 18.771,
+        "lastSeen": 18.771,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.771
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 18.771,
+        "selector": "#s4 > header:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(3)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 1504.64,
+          "top": 84.4,
+          "right": 1571.08,
+          "bottom": 106.23,
+          "width": 66.44,
+          "height": 21.83
+        },
+        "containerSelector": "#s5 > header:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(3)",
+        "text": "Contact",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1504.64,
+          "y": 84.4,
+          "width": 66.44,
+          "height": 21.83
+        },
+        "firstSeen": 18.771,
+        "lastSeen": 18.771,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.771
+        ]
+      },
+      {
+        "code": "content_overlap",
+        "severity": "info",
+        "time": 18.771,
+        "selector": "#s4 > header:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(4)",
+        "message": "Two text blocks overlap and may render unreadable.",
+        "rect": {
+          "left": 1620.71,
+          "top": 84.4,
+          "right": 1777.9,
+          "bottom": 106.23,
+          "width": 157.19,
+          "height": 21.83
+        },
+        "containerSelector": "#s5 > header:nth-of-type(1) > div:nth-of-type(2) > span:nth-of-type(4)",
+        "text": "Request callback ↗",
+        "fixHint": "Give each block its own zone, or put data-layout-allow-overlap on the text or on a container inside the scene. A marker on the scene root does not apply. Decoration nobody needs to read can take data-layout-ignore.",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1620.71,
+          "y": 84.4,
+          "width": 157.19,
+          "height": 21.83
+        },
+        "firstSeen": 18.771,
+        "lastSeen": 18.771,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          18.771
+        ]
+      }
+    ],
+    "duration": 30,
+    "samples": [
+      5,
+      15,
+      25
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 7,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      5,
+      15,
+      25
+    ],
+    "checked": 51,
+    "passed": 51
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "step": 0,
+    "samples": 0
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "scope": {
+    "range": [
+      0,
+      30
+    ],
+    "hiddenFindings": 0,
+    "notes": [
+      "Static lint, audio and unscoped runtime failures remain project-wide.",
+      "Whole-timeline motion assertions, frozen-sweep detection and craft warnings are skipped for range checks."
+    ]
+  }
+}

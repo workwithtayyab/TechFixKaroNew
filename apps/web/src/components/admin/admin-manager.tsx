@@ -533,8 +533,8 @@ export function AdminManager() {
               <span className="font-body text-body-sm text-light-on-surface-variant">Only a super administrator can change roles.</span>
             </label>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-              <div className="flex flex-col gap-1.5">
+            <div className="admin-password-fields">
+              <div className="admin-password-field">
                 <label htmlFor="new-admin-password" className="font-label text-label-md text-light-on-surface">Password</label>
                 <PasswordInput
                   id="new-admin-password"
@@ -551,7 +551,7 @@ export function AdminManager() {
                 </span>
               </div>
 
-              <div className="flex flex-col gap-1.5">
+              <div className="admin-password-field">
                 <label htmlFor="new-admin-confirm" className="font-label text-label-md text-light-on-surface">Confirm password</label>
                 <PasswordInput
                   id="new-admin-confirm"

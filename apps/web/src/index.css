@@ -2310,3 +2310,11 @@ h1,h2,h3,.service-brand{font-family:var(--tk-display);letter-spacing:-.025em}
   backdrop-filter:blur(5px);
   -webkit-backdrop-filter:blur(5px);
 }
+
+/* Password fields keep their native autocomplete and validation behavior. */
+.password-input-wrap{display:block;position:relative;min-width:0;width:100%}
+.password-input-wrap input{box-sizing:border-box;width:100%;padding-right:44px!important}
+.password-visibility-button{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:var(--tk-muted,#545752);cursor:pointer}
+.password-visibility-button:hover{background:#668b2b18;color:var(--tk-olive,#4d6b1d)}
+.password-visibility-button:focus-visible{outline:2px solid var(--tk-olive,#4d6b1d);outline-offset:1px}
+.account-password-field{display:grid;gap:6px}

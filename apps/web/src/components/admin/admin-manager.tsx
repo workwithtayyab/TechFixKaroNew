@@ -1,3 +1,4 @@
+import { PasswordInput } from '@/components/password-input';
 import { useEffect, useState, useRef } from 'react';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -533,11 +534,10 @@ export function AdminManager() {
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-              <label className="flex flex-col gap-1.5">
-                <span className="font-label text-label-md text-light-on-surface">Password</span>
-                <input
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="new-admin-password" className="font-label text-label-md text-light-on-surface">Password</label>
+                <PasswordInput
                   id="new-admin-password"
-                  type="password"
                   required={!form.isEditing}
                   minLength={8}
                   autoComplete={form.isEditing ? 'off' : 'new-password'}
@@ -549,13 +549,12 @@ export function AdminManager() {
                 <span className="font-body text-body-sm text-light-on-surface-variant">
                   {form.isEditing ? 'Leave blank to keep current password. Minimum 8 characters if changing.' : 'Minimum 8 characters.'}
                 </span>
-              </label>
+              </div>
 
-              <label className="flex flex-col gap-1.5">
-                <span className="font-label text-label-md text-light-on-surface">Confirm password</span>
-                <input
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="new-admin-confirm" className="font-label text-label-md text-light-on-surface">Confirm password</label>
+                <PasswordInput
                   id="new-admin-confirm"
-                  type="password"
                   required={!form.isEditing}
                   minLength={8}
                   autoComplete={form.isEditing ? 'off' : 'new-password'}
@@ -565,7 +564,7 @@ export function AdminManager() {
                   className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/20 transition-colors duration-[120ms] ease-out"
                 />
                 <span className="font-body text-body-sm text-light-on-surface-variant">Must match password.</span>
-              </label>
+              </div>
             </div>
 
             <p

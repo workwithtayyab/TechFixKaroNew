@@ -1,3 +1,4 @@
+import { PasswordInput } from '@/components/password-input';
 import { useState, type FormEvent } from 'react';
 import { redirect, useNavigate } from 'react-router';
 import type { Route } from './+types/login';
@@ -119,7 +120,7 @@ export default function LoginPage() {
 					</div>
 					<div className="admin-field">
 						<label htmlFor="login-password">Password</label>
-						<input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+						<PasswordInput id="login-password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
 					</div>
 					{(mfaNeeded || code !== '') && (
 						<div className="admin-field">

@@ -1,3 +1,4 @@
+import { PasswordInput } from '@/components/password-input';
 import { useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams, redirect } from 'react-router';
 import type { Route } from './+types/reset-password';
@@ -100,9 +101,8 @@ export default function ResetPasswordPage() {
 				<form onSubmit={onSubmit}>
 					<div className="admin-field">
 						<label htmlFor="reset-password">New password</label>
-						<input
+						<PasswordInput
 							id="reset-password"
-							type="password"
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
 							autoComplete="new-password"
@@ -119,9 +119,8 @@ export default function ResetPasswordPage() {
 					</div>
 					<div className="admin-field">
 						<label htmlFor="reset-confirm">Confirm new password</label>
-						<input
+						<PasswordInput
 							id="reset-confirm"
-							type="password"
 							value={confirm}
 							onChange={(e) => setConfirm(e.target.value)}
 							autoComplete="new-password"

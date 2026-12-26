@@ -10,6 +10,7 @@ type Enquiry = {
 	assigned_email: string | null; follow_up_at: string | null; created_at: string; activity: Activity[];
 	customer_id: string | null; quote_scope: string | null; quote_amount: string | number | null; quote_status: string; quote_question: string | null;
 	appointment_status: string; appointment_window_id: string | null; appointment_note: string | null; visit_starts_at: string | null; visit_ends_at: string | null;
+	appointment_change_kind: string | null; appointment_change_note: string | null; change_visit_starts_at: string | null; change_visit_ends_at: string | null;
 };
 type Admin = { id: string; email: string };
 type AdminVisitWindow = { id: string; starts_at: string; ends_at: string; capacity: number; is_active: boolean; reserved: number };
@@ -26,6 +27,10 @@ const activityDescription = (item: Activity) => {
 	if (item.action === 'appointment_requested') return 'Customer requested a visit window';
 	if (item.action === 'appointment_confirmed') return 'Visit window approved and confirmed';
 	if (item.action === 'appointment_declined') return 'Visit window request declined';
+	if (item.action === 'appointment_cancel_requested') return 'Customer requested visit cancellation';
+	if (item.action === 'appointment_reschedule_requested') return 'Customer requested a different visit time';
+	if (item.action === 'appointment_change_approved') return 'Appointment change approved';
+	if (item.action === 'appointment_change_declined') return 'Appointment change declined';
 	return 'Request updated';
 };
 const localDateTime = (value: string | null) => {
@@ -138,6 +143,16 @@ export function EnquiriesManager() {
 		} catch (appointmentError) { setError(appointmentError instanceof Error ? appointmentError.message : 'Could not update this appointment request.'); }
 		finally { setSavingId(''); }
 	};
+	const respondAppointmentChange = async (enquiry: Enquiry, decision: 'approve' | 'decline') => {
+		setSavingId(enquiry.id); setError(''); setFeedback('');
+		try {
+			const response = await fetch('/api/admin/enquiries/appointment-change-response', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: enquiry.id, decision }) });
+			const data = await response.json().catch(() => ({}));
+			if (!response.ok) throw new Error(data.error || 'Could not update this appointment change.');
+			setFeedback(decision === 'approve' ? `Appointment change approved for ${enquiry.name}.` : `Appointment change declined for ${enquiry.name}.`); await fetchEnquiries();
+		} catch (changeError) { setError(changeError instanceof Error ? changeError.message : 'Could not update this appointment change.'); }
+		finally { setSavingId(''); }
+	};
 
 	const overdueCount = useMemo(() => enquiries.filter((item) => item.follow_up_at && new Date(item.follow_up_at).getTime() <= Date.now() && !['completed', 'closed'].includes(item.status)).length, [enquiries]);
 	const unassignedCount = useMemo(() => enquiries.filter((item) => !item.assigned_to && !['completed', 'closed'].includes(item.status)).length, [enquiries]);
@@ -177,7 +192,8 @@ export function EnquiriesManager() {
 					<label className="admin-field"><span>Assigned to</span><select value={e.assigned_to ?? ''} disabled={savingId === e.id} onChange={(event) => void update(e, { assigned_to: event.target.value || null })}><option value="">Unassigned</option>{admins.map((admin) => <option key={admin.id} value={admin.id}>{admin.email}</option>)}</select></label>
 					<label className="admin-field"><span>Next follow-up</span><input type="datetime-local" value={localDateTime(e.follow_up_at)} disabled={savingId === e.id} onChange={(event) => void update(e, { follow_up_at: event.target.value ? new Date(event.target.value).toISOString() : null })}/></label>
 				</div>
-				{e.appointment_status !== 'none' && <section className={`enquiry-appointment enquiry-appointment-${e.appointment_status}`}><div><strong>{e.appointment_status === 'requested' ? 'Visit window awaiting approval' : e.appointment_status === 'confirmed' ? 'Visit window confirmed' : 'Visit window declined'}</strong>{e.visit_starts_at && e.visit_ends_at && <span>{new Date(e.visit_starts_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })} – {new Date(e.visit_ends_at).toLocaleTimeString('en-IN', { timeStyle: 'short', timeZone: 'Asia/Kolkata' })}</span>}{e.appointment_note && <small>Customer note: {e.appointment_note}</small>}</div>{e.appointment_status === 'requested' && <div className="enquiry-appointment-actions"><button type="button" className="button primary" disabled={savingId === e.id} onClick={() => void respondAppointment(e, 'approve')}>{savingId === e.id ? 'Saving…' : 'Approve and confirm'}</button><button type="button" className="button secondary" disabled={savingId === e.id} onClick={() => void respondAppointment(e, 'decline')}>Decline</button></div>}</section>}
+				{e.appointment_status !== 'none' && <section className={`enquiry-appointment enquiry-appointment-${e.appointment_status}`}><div><strong>{e.appointment_status === 'requested' ? 'Visit window awaiting approval' : e.appointment_status === 'confirmed' ? 'Visit window confirmed' : e.appointment_status === 'cancelled' ? 'Visit cancelled' : 'Visit window declined'}</strong>{e.visit_starts_at && e.visit_ends_at && <span>{new Date(e.visit_starts_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })} – {new Date(e.visit_ends_at).toLocaleTimeString('en-IN', { timeStyle: 'short', timeZone: 'Asia/Kolkata' })}</span>}{e.appointment_note && <small>Customer note: {e.appointment_note}</small>}</div>{e.appointment_status === 'requested' && <div className="enquiry-appointment-actions"><button type="button" className="button primary" disabled={savingId === e.id} onClick={() => void respondAppointment(e, 'approve')}>{savingId === e.id ? 'Saving…' : 'Approve and confirm'}</button><button type="button" className="button secondary" disabled={savingId === e.id} onClick={() => void respondAppointment(e, 'decline')}>Decline</button></div>}</section>}
+				{e.appointment_change_kind && <section className="enquiry-appointment enquiry-appointment-requested"><div><strong>{e.appointment_change_kind === 'cancel' ? 'Customer requests visit cancellation' : 'Customer requests rescheduling'}</strong>{e.appointment_change_kind === 'reschedule' && e.change_visit_starts_at && e.change_visit_ends_at && <span>Replacement: {new Date(e.change_visit_starts_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })} – {new Date(e.change_visit_ends_at).toLocaleTimeString('en-IN', { timeStyle: 'short', timeZone: 'Asia/Kolkata' })}</span>}{e.appointment_change_note && <small>Customer note: {e.appointment_change_note}</small>}</div><div className="enquiry-appointment-actions"><button type="button" className="button primary" disabled={savingId === e.id} onClick={() => void respondAppointmentChange(e, 'approve')}>{savingId === e.id ? 'Saving…' : 'Approve change'}</button><button type="button" className="button secondary" disabled={savingId === e.id} onClick={() => void respondAppointmentChange(e, 'decline')}>Decline</button></div></section>}
 				<details className="enquiry-activity"><summary>Activity history ({e.activity?.length ?? 0})</summary>{e.activity?.length ? <ul>{e.activity.slice(0, 8).map((item, index) => <li key={`${item.action}-${item.created_at}-${index}`}><span>{activityDescription(item)}</span><small>{item.actor_email || 'Admin'} · {new Date(item.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</small></li>)}</ul> : <p className="enquiry-activity-empty">No updates yet. Status, assignment, and follow-up changes will appear here.</p>}</details>
 				<div className="enquiry-actions">{e.status === 'new' && <button type="button" className="button secondary enquiry-status" disabled={savingId === e.id} onClick={() => void update(e, { status: 'contacted' })}>{savingId === e.id ? 'Saving…' : 'Mark contacted'}</button>}<button type="button" className="enquiry-delete-button" aria-label={`Delete enquiry from ${e.name}`} disabled={savingId === e.id} onClick={() => setPendingDelete(e)}><Trash2 size={16} aria-hidden="true"/> <span>Delete enquiry</span></button></div>
 			</article>)}

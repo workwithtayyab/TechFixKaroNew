@@ -146,7 +146,7 @@ export function AdminManager() {
 
   function openEditModal(admin: AdminUser) {
     // Convert role from 'admin'/'super-admin' to 'Admin'/'Super Admin' for display
-    const displayRole = admin.role === 'super-admin' ? 'Super Admin' : 'Admin';
+    const displayRole = admin.role === 'super-admin' ? 'Super Admin' : admin.role === 'technician' ? 'Technician' : 'Admin';
     setForm({
       id: admin.id,
       email: admin.email,
@@ -225,7 +225,7 @@ export function AdminManager() {
       (statusFilter === 'Deactivated' && !admin.is_active);
     const matchesRole = roleFilter === 'all' ||
       (roleFilter === 'Super Admin' && admin.role === 'super-admin') ||
-      (roleFilter === 'Admin' && admin.role === 'admin');
+      (roleFilter === 'Admin' && admin.role === 'admin') || (roleFilter === 'Technician' && admin.role === 'technician');
     return matchesSearch && matchesStatus && matchesRole;
   });
 
@@ -270,7 +270,7 @@ export function AdminManager() {
 
   const roleDisplay = (role: string) => (
     <span className={`font-body text-body-md ${role === 'super-admin' ? 'text-light-on-surface' : 'text-light-on-surface-variant'}`}>
-      {role === 'super-admin' ? 'Super Admin' : 'Admin'}
+      {role === 'super-admin' ? 'Super Admin' : role === 'technician' ? 'Technician' : 'Admin'}
     </span>
   );
 
@@ -355,6 +355,7 @@ export function AdminManager() {
                 <option value="all">All roles</option>
                 <option value="Super Admin">Super Admin</option>
                 <option value="Admin">Admin</option>
+                <option value="Technician">Technician</option>
               </select>
             </label>
           </div>
@@ -426,7 +427,7 @@ export function AdminManager() {
                     data-email={admin.email}
                     data-name={admin.name}
                     data-status={admin.is_active ? 'Active' : 'Deactivated'}
-                    data-role={admin.role === 'super-admin' ? 'Super Admin' : 'Admin'}
+                    data-role={admin.role === 'super-admin' ? 'Super Admin' : admin.role === 'technician' ? 'Technician' : 'Admin'}
                   >
                     <td className="admin-users-identity-cell">
                       <div className="admin-users-identity">
@@ -525,6 +526,7 @@ export function AdminManager() {
                 className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/20 transition-colors duration-[120ms] ease-out"
               >
                 <option value="Admin">Admin</option>
+                <option value="Technician">Technician</option>
                 <option value="Super Admin">Super Admin</option>
               </select>
               <span className="font-body text-body-sm text-light-on-surface-variant">Only a super administrator can change roles.</span>

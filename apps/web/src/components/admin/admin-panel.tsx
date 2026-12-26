@@ -70,7 +70,7 @@ export function AdminPanel({ user }: AdminPanelProps) {
 					<p className="admin-sidebar-caption">Workspace</p>
 					<h2>Manage</h2>
 					<nav className="admin-sidebar-nav" aria-label="Admin sections">
-						{TABS.map((t) => {
+						{TABS.filter((t) => t.id !== 'admins' || user.role === 'super-admin').map((t) => {
 							const Icon = t.icon;
 							const active = tab === t.id;
 							return (
@@ -102,7 +102,7 @@ export function AdminPanel({ user }: AdminPanelProps) {
 							<SecurityCard isSuperAdmin={user.role === 'super-admin'} />
 						</div>
 					)}
-					{tab === 'admins' && <AdminManager />}
+					{tab === 'admins' && user.role === 'super-admin' && <AdminManager />}
 				</div>
 			</div>
 		</div>

@@ -10,7 +10,7 @@
     "start": "npm run start --prefix apps/web",
     "lint": "npm run lint --prefix apps/web",
     "typecheck": "npm run typecheck --prefix apps/web",
-    "db:migrate": "npm run db:migrate --prefix apps/web",
+    "db:migrate": "npm run db:migrate --prefix apps/web --",
     "admin:create": "npm run admin:create --prefix apps/web"
   },
   "devDependencies": {

@@ -30,6 +30,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 	const user = await checkAdmin(request);
 	if (!user || !isAdminRole(user.role)) return fail('Unauthorized', 403);
 	const path = new URL(request.url).pathname.replace('/api/admin/', '');
+	if (path === 'admins' && user.role !== 'super-admin') return fail('Only a super administrator can manage admin accounts.', 403);
 	if (path === 'search') {
 		const term = new URL(request.url).searchParams.get('q')?.trim().slice(0, 120) ?? '';
 		if (term.length < 2) return Response.json({ items: [] }, { headers: noStore });
@@ -44,21 +45,22 @@ export async function loader({ request }: LoaderFunctionArgs) {
 				UNION ALL
 				SELECT 'enquiries', id::text, name, email || ' · ' || COALESCE(service_name,'Enquiry') || ' · ' || COALESCE(status,'open') FROM enquiries WHERE name ILIKE $1 OR email ILIKE $1 OR message ILIKE $1 OR COALESCE(service_name,'') ILIKE $1 OR phone ILIKE $1 OR id::text ILIKE $1
 				UNION ALL
-				SELECT 'admins', id::text, email, role || CASE WHEN is_active THEN ' · Active' ELSE ' · Inactive' END FROM admin_users WHERE email ILIKE $1 OR role ILIKE $1
+				SELECT 'admins', id::text, email, role || CASE WHEN is_active THEN ' · Active' ELSE ' · Inactive' END FROM admin_users WHERE $2 AND (email ILIKE $1 OR role ILIKE $1)
 				UNION ALL
 				SELECT 'hero-images', id::text, title, alt_text FROM hero_images WHERE title ILIKE $1 OR alt_text ILIKE $1
 				UNION ALL
 				SELECT 'content', key, key, 'Site content setting' FROM site_settings WHERE key ILIKE $1
-			) matches ORDER BY section, title LIMIT 60`, [pattern]);
+			) matches ORDER BY section, title LIMIT 60`, [pattern, user.role === 'super-admin']);
 		return Response.json({ items: result.rows }, { headers: noStore });
 	}
 	if (path === 'admins') {
 		const rows = (await pool.query('SELECT id, email, role, is_active, created_at, last_login_at FROM admin_users ORDER BY created_at DESC')).rows;
 		return Response.json(rows, { headers: noStore });
 	}
+	if (path === 'technicians') return json((await pool.query("SELECT id,email FROM admin_users WHERE role='technician' AND is_active ORDER BY email")).rows);
 	if (path === 'enquiries') {
 		const [items, admins] = await Promise.all([
-			pool.query(`SELECT e.*, a.email AS assigned_email, aw.starts_at AS visit_starts_at,aw.ends_at AS visit_ends_at, COALESCE((SELECT json_agg(json_build_object('action',ea.action,'details',ea.details,'created_at',ea.created_at,'actor_email',actor.email) ORDER BY ea.created_at DESC) FROM enquiry_activity ea LEFT JOIN admin_users actor ON actor.id=ea.actor_id WHERE ea.enquiry_id=e.id),'[]'::json) AS activity FROM enquiries e LEFT JOIN admin_users a ON a.id=e.assigned_to LEFT JOIN appointment_windows aw ON aw.id=e.appointment_window_id ORDER BY e.created_at DESC`),
+			pool.query(`SELECT e.*, a.email AS assigned_email, aw.starts_at AS visit_starts_at,aw.ends_at AS visit_ends_at,cw.starts_at AS change_visit_starts_at,cw.ends_at AS change_visit_ends_at, COALESCE((SELECT json_agg(json_build_object('action',ea.action,'details',ea.details,'created_at',ea.created_at,'actor_email',actor.email) ORDER BY ea.created_at DESC) FROM enquiry_activity ea LEFT JOIN admin_users actor ON actor.id=ea.actor_id WHERE ea.enquiry_id=e.id),'[]'::json) AS activity FROM enquiries e LEFT JOIN admin_users a ON a.id=e.assigned_to LEFT JOIN appointment_windows aw ON aw.id=e.appointment_window_id LEFT JOIN appointment_windows cw ON cw.id=e.appointment_change_window_id ORDER BY e.created_at DESC`),
 			pool.query("SELECT id,email FROM admin_users WHERE role='admin' ORDER BY email"),
 		]);
 		return Response.json({items: items.rows, admins: admins.rows}, {headers: noStore});
@@ -94,7 +96,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
 	if (path === 'inventory/history') return json((await pool.query(`SELECT m.*, i.sku, i.name AS item_name, u.email AS actor_email FROM stock_movements m JOIN inventory_items i ON i.id=m.item_id LEFT JOIN admin_users u ON u.id=m.actor_id ORDER BY m.created_at DESC LIMIT 300`)).rows);
 	if (path === 'inventory/orders') return json((await pool.query(`SELECT p.*,s.name supplier_name, COALESCE(json_agg(json_build_object('item_id',i.id,'sku',i.sku,'name',i.name,'quantity',pi.quantity,'unit_cost',pi.unit_cost)) FILTER (WHERE i.id IS NOT NULL),'[]') items FROM purchase_orders p JOIN suppliers s ON s.id=p.supplier_id LEFT JOIN purchase_order_items pi ON pi.purchase_order_id=p.id LEFT JOIN inventory_items i ON i.id=pi.item_id GROUP BY p.id,s.name ORDER BY p.created_at DESC`)).rows);
 	if (path === 'employees') return json((await pool.query(`SELECT e.id,e.employee_code,e.full_name,e.email,phone,e.job_title,e.department,e.hire_date,e.employment_status,e.notes,e.requires_government_ids,(e.aadhaar_ciphertext IS NOT NULL) has_aadhaar,(e.pan_ciphertext IS NOT NULL) has_pan,photo.id photo_document_id FROM employees e LEFT JOIN LATERAL (SELECT id FROM employee_documents WHERE employee_id=e.id AND category='photo' ORDER BY created_at DESC LIMIT 1) photo ON TRUE ORDER BY e.full_name`)).rows);
-	if (path === 'appointment-windows') return json((await pool.query(`SELECT w.id,w.starts_at,w.ends_at,w.capacity,w.is_active,w.created_at,COUNT(e.id) FILTER (WHERE e.appointment_status IN ('requested','confirmed'))::int AS reserved FROM appointment_windows w LEFT JOIN enquiries e ON e.appointment_window_id=w.id WHERE w.starts_at>NOW() GROUP BY w.id ORDER BY w.starts_at ASC LIMIT 100`)).rows);
+	if (path === 'appointment-windows') return json((await pool.query(`SELECT w.id,w.starts_at,w.ends_at,w.capacity,w.is_active,w.created_at,COUNT(DISTINCT e.id) FILTER (WHERE e.appointment_window_id=w.id AND e.appointment_status IN ('requested','confirmed') OR e.appointment_change_window_id=w.id AND e.appointment_change_kind='reschedule')::int AS reserved FROM appointment_windows w LEFT JOIN enquiries e ON (e.appointment_window_id=w.id AND e.appointment_status IN ('requested','confirmed')) OR (e.appointment_change_window_id=w.id AND e.appointment_change_kind='reschedule') WHERE w.starts_at>NOW() GROUP BY w.id ORDER BY w.starts_at ASC LIMIT 100`)).rows);
 	if (path === 'employees/job-titles') return json((await pool.query('SELECT * FROM employee_job_titles WHERE is_active ORDER BY name')).rows);
 	if (path === 'employees/departments') return json((await pool.query('SELECT * FROM employee_departments WHERE is_active ORDER BY name')).rows);
 	if (path === 'hero-images') {
@@ -160,9 +162,12 @@ export async function loader({ request }: LoaderFunctionArgs) {
 }
 
 export async function action({ request }: ActionFunctionArgs) {
+	const origin = request.headers.get('origin');
+	if (!origin || origin !== new URL(request.url).origin) return fail('Request origin not allowed.', 403);
 	const user = await checkAdmin(request);
 	if (!user || !isAdminRole(user.role)) return fail('Unauthorized', 403);
 	const path = new URL(request.url).pathname.replace('/api/admin/', '');
+	if ((path === 'admins' || path.startsWith('admins/')) && user.role !== 'super-admin') return fail('Only a super administrator can manage admin accounts.', 403);
 	if (path === 'mfa/setup') {
 		const setup = await setupMfa(pool, user);
 		return Response.json(setup, { headers: noStore });
@@ -211,7 +216,7 @@ export async function action({ request }: ActionFunctionArgs) {
 		const body = await request.json().catch(() => ({}));
 		const { email, role, password } = body;
 		if (!nonempty(email, 255)) return fail('Enter a valid email address.');
-		if (!['admin', 'super-admin'].includes(role)) return fail('Invalid role.');
+		if (!['admin', 'super-admin', 'technician'].includes(role)) return fail('Invalid role.');
 		if (!password || password.length < 8) return fail('Password must be at least 8 characters.');
 
 		// Check if email already exists
@@ -246,7 +251,8 @@ export async function action({ request }: ActionFunctionArgs) {
 		if (id && uuid(id)) {
 			// Update existing admin
 			if (!nonempty(email, 255)) return fail('Enter a valid email address.');
-			if (!['admin', 'super-admin'].includes(role)) return fail('Invalid role.');
+			if (!['admin', 'super-admin', 'technician'].includes(role)) return fail('Invalid role.');
+			if (id === user.id && role !== 'super-admin') return fail('You cannot remove your own super administrator access.', 403);
 
 			// Only super-admin can change roles
 			if (user.role !== 'super-admin' && role !== 'admin') {
@@ -284,7 +290,7 @@ export async function action({ request }: ActionFunctionArgs) {
 		} else {
 			// Create new admin
 			if (!nonempty(email, 255)) return fail('Enter a valid email address.');
-			if (!['admin', 'super-admin'].includes(role)) return fail('Invalid role.');
+			if (!['admin', 'super-admin', 'technician'].includes(role)) return fail('Invalid role.');
 			if (!password || password.length < 8) return fail('Password must be at least 8 characters.');
 
 			// Only super-admin can create super-admin
@@ -382,11 +388,87 @@ export async function action({ request }: ActionFunctionArgs) {
 		return Response.json({ success: true }, { headers: noStore });
 	}
 
+	if (path === 'appointment-windows/create') {
+		const body = await request.json().catch(() => ({}));
+		const startsAt = typeof body.starts_at === 'string' ? new Date(body.starts_at) : new Date(Number.NaN);
+		const endsAt = typeof body.ends_at === 'string' ? new Date(body.ends_at) : new Date(Number.NaN);
+		const capacity = body.capacity;
+		if (!Number.isFinite(startsAt.getTime()) || !Number.isFinite(endsAt.getTime()) || endsAt <= startsAt || startsAt <= new Date() || !integer(capacity, 1, 50)) return fail('Choose a future visit window with a valid end time and capacity.');
+		const result = await pool.query('INSERT INTO appointment_windows(starts_at,ends_at,capacity,created_by) VALUES($1,$2,$3,$4) RETURNING id', [startsAt.toISOString(), endsAt.toISOString(), capacity, user.id]);
+		return Response.json({ success: true, id: result.rows[0].id }, { headers: noStore });
+	}
+	if (path === 'appointment-windows/deactivate') {
+		const body = await request.json().catch(() => ({}));
+		if (!uuid(body.id)) return fail('Invalid visit window.');
+		const result = await pool.query(`UPDATE appointment_windows w SET is_active=FALSE WHERE w.id=$1 AND NOT EXISTS (SELECT 1 FROM enquiries e WHERE (e.appointment_window_id=w.id AND e.appointment_status IN ('requested','confirmed')) OR (e.appointment_change_window_id=w.id AND e.appointment_change_kind='reschedule')) RETURNING w.id`, [body.id]);
+		if (!result.rowCount) return fail('This window has a pending or confirmed visit, or it no longer exists.', 409);
+		return Response.json({ success: true }, { headers: noStore });
+	}
+	if (path === 'enquiries/appointment-response') {
+		const body = await request.json().catch(() => ({}));
+		const { id, decision } = body;
+		if (!uuid(id) || !['approve', 'decline'].includes(decision)) return fail('Invalid appointment decision.');
+		const client = await pool.connect();
+		try {
+			await client.query('BEGIN');
+			const row = await client.query('SELECT appointment_window_id FROM enquiries WHERE id=$1 AND appointment_status=\'requested\' FOR UPDATE', [id]);
+			if (!row.rowCount) { await client.query('ROLLBACK'); return fail('This visit request is no longer awaiting review.', 409); }
+			if (decision === 'approve') {
+				const slot = await client.query('SELECT capacity FROM appointment_windows WHERE id=$1 AND is_active AND starts_at>NOW() FOR UPDATE', [row.rows[0].appointment_window_id]);
+				const reserved = slot.rowCount ? await client.query("SELECT COUNT(DISTINCT id)::int AS count FROM enquiries WHERE ((appointment_window_id=$1 AND appointment_status IN ('requested','confirmed')) OR (appointment_change_window_id=$1 AND appointment_change_kind='reschedule')) AND id<>$2", [row.rows[0].appointment_window_id, id]) : { rows: [{ count: 0 }] };
+				if (!slot.rowCount || Number(reserved.rows[0].count) >= Number(slot.rows[0].capacity)) { await client.query('ROLLBACK'); return fail('That window is no longer available. Decline the request and ask the customer to choose another time.', 409); }
+				await client.query("UPDATE enquiries SET appointment_status='confirmed',appointment_responded_at=NOW() WHERE id=$1", [id]);
+			} else await client.query("UPDATE enquiries SET appointment_status='declined',appointment_responded_at=NOW() WHERE id=$1", [id]);
+			await client.query('INSERT INTO enquiry_activity(enquiry_id,actor_id,action,details) VALUES($1,$2,$3,$4)', [id, user.id, decision === 'approve' ? 'appointment_confirmed' : 'appointment_declined', JSON.stringify({ decision })]);
+			await client.query('COMMIT');
+			return Response.json({ success: true }, { headers: noStore });
+		} catch (error) { await client.query('ROLLBACK').catch(() => undefined); throw error; } finally { client.release(); }
+	}
+	if (path === 'enquiries/appointment-change-response') {
+		const body = await request.json().catch(() => ({}));
+		const { id, decision } = body;
+		if (!uuid(id) || !['approve', 'decline'].includes(decision)) return fail('Invalid appointment change decision.');
+		const client = await pool.connect();
+		try {
+			await client.query('BEGIN');
+			const row = await client.query('SELECT appointment_change_kind,appointment_change_window_id,appointment_window_id FROM enquiries WHERE id=$1 AND appointment_change_kind IS NOT NULL FOR UPDATE', [id]);
+			if (!row.rowCount) { await client.query('ROLLBACK'); return fail('This change request is no longer awaiting review.', 409); }
+			const change = row.rows[0] as { appointment_change_kind: string; appointment_change_window_id: string | null; appointment_window_id: string | null };
+			if (decision === 'approve' && change.appointment_change_kind === 'reschedule') {
+				const slot = await client.query('SELECT capacity FROM appointment_windows WHERE id=$1 AND is_active AND starts_at>NOW() FOR UPDATE', [change.appointment_change_window_id]);
+				const reserved = slot.rowCount ? await client.query("SELECT COUNT(DISTINCT id)::int AS count FROM enquiries WHERE ((appointment_window_id=$1 AND appointment_status IN ('requested','confirmed')) OR (appointment_change_window_id=$1 AND appointment_change_kind='reschedule')) AND id<>$2", [change.appointment_change_window_id, id]) : { rows: [{ count: 0 }] };
+				if (!slot.rowCount || Number(reserved.rows[0].count) >= Number(slot.rows[0].capacity)) { await client.query('ROLLBACK'); return fail('The requested replacement window is no longer available.', 409); }
+				await client.query("UPDATE enquiries SET appointment_window_id=appointment_change_window_id,appointment_status='confirmed',appointment_responded_at=NOW(),appointment_change_kind=NULL,appointment_change_window_id=NULL,appointment_change_note=NULL,appointment_change_requested_at=NULL WHERE id=$1", [id]);
+			} else if (decision === 'approve') {
+				await client.query("UPDATE enquiries SET appointment_window_id=NULL,appointment_status='cancelled',appointment_responded_at=NOW(),appointment_change_kind=NULL,appointment_change_window_id=NULL,appointment_change_note=NULL,appointment_change_requested_at=NULL WHERE id=$1", [id]);
+			} else await client.query('UPDATE enquiries SET appointment_change_kind=NULL,appointment_change_window_id=NULL,appointment_change_note=NULL,appointment_change_requested_at=NULL WHERE id=$1', [id]);
+			await client.query('INSERT INTO enquiry_activity(enquiry_id,actor_id,action,details) VALUES($1,$2,$3,$4)', [id, user.id, decision === 'approve' ? 'appointment_change_approved' : 'appointment_change_declined', JSON.stringify({ decision, change_kind: change.appointment_change_kind })]);
+			await client.query('COMMIT');
+			return Response.json({ success: true }, { headers: noStore });
+		} catch (error) { await client.query('ROLLBACK').catch(() => undefined); throw error; } finally { client.release(); }
+	}
+
 	if (path === 'orders/update') {
 		const body = await request.json().catch(() => ({}));
-		const { id, status, payment_status } = body;
+		const { id, status, payment_status, technician_id } = body;
 		if (!uuid(id)) return fail('Invalid order id');
-		await pool.query('UPDATE service_orders SET status = COALESCE($1, status), payment_status = COALESCE($2, payment_status), updated_at = NOW() WHERE id = $3', [status, payment_status, id]);
+		if (status !== undefined && !['pending', 'confirmed', 'in_progress', 'completed', 'cancelled'].includes(status)) return fail('Invalid order status.');
+		if (payment_status !== undefined && !['unpaid', 'paid'].includes(payment_status)) return fail('Invalid payment status.');
+		if (technician_id !== undefined && technician_id !== null && !uuid(technician_id)) return fail('Invalid technician.');
+		const client = await pool.connect();
+		try {
+			await client.query('BEGIN');
+			const previous = await client.query('SELECT status,payment_status,technician_id FROM service_orders WHERE id=$1 FOR UPDATE', [id]);
+			if (!previous.rowCount) { await client.query('ROLLBACK'); return fail('Order not found.', 404); }
+			if (technician_id) {
+				const tech = await client.query("SELECT id FROM admin_users WHERE id=$1 AND role='technician' AND is_active FOR SHARE", [technician_id]);
+				if (!tech.rowCount) { await client.query('ROLLBACK'); return fail('Choose an active technician.', 409); }
+			}
+			const next = { status: status ?? previous.rows[0].status, payment_status: payment_status ?? previous.rows[0].payment_status, technician_id: technician_id === undefined ? previous.rows[0].technician_id : technician_id };
+			await client.query('UPDATE service_orders SET status=$1,payment_status=$2,technician_id=$3,updated_at=NOW() WHERE id=$4', [next.status, next.payment_status, next.technician_id, id]);
+			await logAdminAction(client, { actorId: user.id, action: 'update_order', details: { orderId: id, previous: previous.rows[0], next } });
+			await client.query('COMMIT');
+		} catch (error) { await client.query('ROLLBACK').catch(() => undefined); throw error; } finally { client.release(); }
 		return Response.json({ success: true }, { headers: noStore });
 	}
 

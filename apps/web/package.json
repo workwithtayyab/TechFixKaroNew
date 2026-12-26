@@ -12,7 +12,7 @@
     "start": "PORT=3000 node --env-file-if-exists=.env server.ts",
     "lint": "oxlint -c .oxlintrc.json --threads=1 --format default",
     "typecheck": "react-router typegen && tsc --noEmit --singleThreaded",
-    "db:migrate": "node migrate.js",
+    "db:migrate": "node --env-file-if-exists=.env migrate.js",
     "employee-files:migrate-to-blob": "node --env-file-if-exists=.env migrate-employee-files-to-blob.js",
     "admin:create": "node --env-file-if-exists=.env create-admin.js"
   },

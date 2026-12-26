@@ -74,7 +74,7 @@ export default function ServiceDetailsPage({ loaderData }: Route.ComponentProps)
 			<section className="service-detail-card">
 				<span className="service-kicker">PRICING</span>
 				<h2>Price and payment</h2>
-				<p>{service.price_type === 'starting' && Number(service.price_amount) > 0 ? `This service starts at ₹${Number(service.price_amount).toLocaleString('en-IN')}. Arrange advance payment through our team to receive a 10–20% discount (the exact rate is confirmed for your service); cash payment after completion has no discount. This website does not collect advance payments. Any extra work or parts will be discussed with you and need your approval before proceeding.` : 'Contact our team to confirm availability and pricing before scheduling this service. An advance payment arranged with our team may qualify for a 10–20% discount; cash after service has no discount.'}</p>
+				<p>{service.price_type === 'starting' && Number(service.price_amount) > 0 ? `This service starts at ₹${Number(service.price_amount).toLocaleString('en-IN')}. Arrange advance payment through our team for a fixed 10% discount on the listed starting amount; cash payment after completion has no discount. This website does not collect advance payments. Any extra work or parts will be discussed with you and need your approval before proceeding.` : 'Contact our team to confirm availability and pricing before scheduling this service. Advance payment arranged through our team receives a fixed 10% discount on the confirmed service amount; cash after service has no discount.'}</p>
 			</section>
 			<section className="service-detail-card">
 				<span className="service-kicker">HOW IT WORKS</span>
@@ -83,7 +83,7 @@ export default function ServiceDetailsPage({ loaderData }: Route.ComponentProps)
 					<li><strong>Send a request</strong><span>Share the service, a short description, and how you prefer to be contacted.</span></li>
 					<li><strong>Discuss the requirements</strong><span>The team reviews your request and clarifies what is needed.</span></li>
 					<li><strong>Confirm your visit</strong><span>The team will contact you to confirm availability and visit timing.</span></li>
-					<li><strong>Choose a payment option</strong><span>Arrange advance payment with our team for a confirmed 10–20% discount, or pay cash after the agreed work is complete with no discount. Any additional work requires your approval first.</span></li>
+					<li><strong>Choose a payment option</strong><span>Arrange advance payment with our team for a confirmed 10% discount, or pay cash after the agreed work is complete with no discount. Any additional work requires your approval first.</span></li>
 				</ol>
 			</section>
 			<section className="service-detail-card service-detail-coverage">

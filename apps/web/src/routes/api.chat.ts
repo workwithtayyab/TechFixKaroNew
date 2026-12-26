@@ -51,7 +51,7 @@ const FAQ_ANSWERS: Record<string, (settings: Settings) => string> = {
 	warranty: () =>
 		'Our warranty covers the work we complete: 90 days on repairs, and a longer warranty on installed systems such as CCTV and access control. If something fails within the warranty period we return at no cost. Exact terms depend on the service — your quote will state the warranty that applies.',
 	payment: () =>
-		'You can save 10–20% with advance payment; the exact discount and payment instructions are confirmed by our team for your service before you pay. If you choose cash after the agreed service is complete, there is no discount. This website does not collect online payments. Any additional work or parts will be discussed with you and require your approval before proceeding.',
+		'Advance payment arranged through our team receives a fixed 10% discount on the confirmed service amount. The team confirms the final amount and payment instructions before you pay. Cash after the agreed service is complete has no discount. This website does not collect online payments. Any additional work or parts will be discussed with you and require your approval before proceeding.',
 	coverage: (settings) =>
 		coverageOf(settings)
 			? `We cover ${coverageOf(settings)}. If you are outside that area, mention it in your enquiry and we will confirm availability for your location.`

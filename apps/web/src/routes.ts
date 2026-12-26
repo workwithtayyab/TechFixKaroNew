@@ -14,6 +14,8 @@ export default [
 	route('privacy', 'routes/privacy.tsx'),
 	route('terms', 'routes/terms.tsx'),
 	route('login', 'routes/login.tsx'),
+	route('staff', 'routes/staff.tsx'),
+	route('api/staff/*', 'routes/api.staff.ts'),
 	route('reset-password', 'routes/reset-password.tsx'),
 	route('admin', 'routes/admin.tsx'),
 	route('admin/services', 'routes/admin.services.tsx'),

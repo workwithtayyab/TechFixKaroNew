@@ -25,12 +25,38 @@ async function migrate() {
 		const files = fs.readdirSync(migrationsDir)
 			.filter(f => f.endsWith('.sql'))
 			.sort();
-
-		for (const file of files) {
-			const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf-8');
-			await client.query(sql);
-			console.log(`Applied migration: ${file}`);
-		}
+		// Serialize migration runners and record each successful migration in its transaction.
+		await client.query('SELECT pg_advisory_lock(735184028)');
+		try {
+			const ledger = await client.query("SELECT to_regclass('public.schema_migrations') AS name,to_regclass('public.admin_users') AS existing");
+			const baselineArg = process.argv.find(arg => arg.startsWith('--baseline-through='))?.slice('--baseline-through='.length);
+			if (!ledger.rows[0].name && ledger.rows[0].existing && !baselineArg) {
+				throw new Error('Existing database has no migration ledger. Verify the applied migrations, then supply --baseline-through=<last-applied-filename>.');
+			}
+			if (baselineArg && (!files.includes(baselineArg) || ledger.rows[0].name || !ledger.rows[0].existing)) {
+				throw new Error('Baseline requires an existing database without a migration ledger and a valid migration filename.');
+			}
+			await client.query('BEGIN');
+			try {
+				await client.query('CREATE TABLE IF NOT EXISTS schema_migrations(filename TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())');
+				if (baselineArg) {
+					for (const file of files.slice(0, files.indexOf(baselineArg) + 1)) await client.query('INSERT INTO schema_migrations(filename) VALUES($1)', [file]);
+					console.log(`Recorded existing migrations through ${baselineArg}`);
+				}
+				await client.query('COMMIT');
+			} catch (error) { await client.query('ROLLBACK'); throw error; }
+			const applied = new Set((await client.query('SELECT filename FROM schema_migrations')).rows.map(row => row.filename));
+			for (const file of files) {
+				if (applied.has(file)) continue;
+				await client.query('BEGIN');
+				try {
+					await client.query(fs.readFileSync(path.join(migrationsDir, file), 'utf-8'));
+					await client.query('INSERT INTO schema_migrations(filename) VALUES($1)', [file]);
+					await client.query('COMMIT');
+					console.log(`Applied migration: ${file}`);
+				} catch (error) { await client.query('ROLLBACK'); throw error; }
+			}
+		} finally { await client.query('SELECT pg_advisory_unlock(735184028)'); }
 
 		// Move legacy employee PII into authenticated ciphertext before clearing plaintext.
 		await client.query('BEGIN');

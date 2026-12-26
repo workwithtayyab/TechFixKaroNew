@@ -31,9 +31,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			if (!user) return authError(401, 'Sign in to view your service requests.');
 			const requests = await pool.query(`
 				SELECT e.id,e.service_name,e.status,e.created_at,e.quote_scope,e.quote_amount,e.quote_status,e.quote_question,e.quote_sent_at,e.quote_responded_at,
-					e.appointment_status,e.appointment_requested_at,e.appointment_responded_at,e.appointment_note,aw.starts_at AS visit_starts_at,aw.ends_at AS visit_ends_at,
+					e.appointment_status,e.appointment_requested_at,e.appointment_responded_at,e.appointment_note,e.appointment_change_kind,e.appointment_change_note,e.appointment_change_requested_at,cw.starts_at AS change_visit_starts_at,cw.ends_at AS change_visit_ends_at,aw.starts_at AS visit_starts_at,aw.ends_at AS visit_ends_at,
 					COALESCE((SELECT MAX(a.created_at) FROM enquiry_activity a WHERE a.enquiry_id=e.id),e.created_at) AS updated_at
-				FROM enquiries e LEFT JOIN appointment_windows aw ON aw.id=e.appointment_window_id
+				FROM enquiries e LEFT JOIN appointment_windows aw ON aw.id=e.appointment_window_id LEFT JOIN appointment_windows cw ON cw.id=e.appointment_change_window_id
 				WHERE e.customer_id=$1 AND e.service_name IS NOT NULL
 				ORDER BY e.created_at DESC
 				LIMIT 100`, [user.id]);
@@ -50,9 +50,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
 			if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(enquiryId)) return authError(400, 'Invalid service request.');
 			const eligible = await pool.query("SELECT id FROM enquiries WHERE id=$1 AND customer_id=$2 AND quote_status='accepted' AND status NOT IN ('completed','closed')", [enquiryId, user.id]);
 			if (!eligible.rowCount) return authError(403, 'Accept the quote before requesting a visit window.');
-			const windows = await pool.query(`SELECT w.id,w.starts_at,w.ends_at,w.capacity,w.capacity-COUNT(e.id)::int AS spots_left
-				FROM appointment_windows w LEFT JOIN enquiries e ON e.appointment_window_id=w.id AND e.appointment_status IN ('requested','confirmed')
-				WHERE w.is_active AND w.starts_at > NOW() GROUP BY w.id HAVING COUNT(e.id) < w.capacity ORDER BY w.starts_at ASC LIMIT 50`);
+			const windows = await pool.query(`SELECT w.id,w.starts_at,w.ends_at,w.capacity,w.capacity-COUNT(DISTINCT e.id)::int AS spots_left
+				FROM appointment_windows w LEFT JOIN enquiries e ON ((e.appointment_window_id=w.id AND e.appointment_status IN ('requested','confirmed')) OR (e.appointment_change_window_id=w.id AND e.appointment_change_kind='reschedule')) AND e.id<>$1
+				WHERE w.is_active AND w.starts_at > NOW() GROUP BY w.id HAVING COUNT(e.id) < w.capacity ORDER BY w.starts_at ASC LIMIT 50`, [enquiryId]);
 			return Response.json({ windows: windows.rows }, { headers: noStore });
 		} catch { return authError(503, 'Visit windows are temporarily unavailable.'); }
 	}
@@ -119,7 +119,7 @@ export async function action({ request }: ActionFunctionArgs) {
 					if (['requested', 'confirmed'].includes(enquiry.rows[0].appointment_status)) { await client.query('ROLLBACK'); return authError(409, 'A visit window is already awaiting approval or confirmed.'); }
 					const visitWindow = await client.query('SELECT id,starts_at,ends_at,capacity FROM appointment_windows WHERE id=$1 AND is_active AND starts_at>NOW() FOR UPDATE', [windowId]);
 					if (!visitWindow.rowCount) { await client.query('ROLLBACK'); return authError(409, 'That visit window is no longer available. Refresh the list and choose another.'); }
-					const reserved = await client.query("SELECT COUNT(*)::int count FROM enquiries WHERE appointment_window_id=$1 AND appointment_status IN ('requested','confirmed')", [windowId]);
+					const reserved = await client.query("SELECT COUNT(DISTINCT id)::int count FROM enquiries WHERE (appointment_window_id=$1 AND appointment_status IN ('requested','confirmed')) OR (appointment_change_window_id=$1 AND appointment_change_kind='reschedule')", [windowId]);
 					if (reserved.rows[0].count >= visitWindow.rows[0].capacity) { await client.query('ROLLBACK'); return authError(409, 'That visit window has just filled. Please choose another.'); }
 					await client.query("UPDATE enquiries SET appointment_window_id=$1,appointment_status='requested',appointment_requested_at=NOW(),appointment_responded_at=NULL,appointment_note=$2 WHERE id=$3", [windowId, note || null, enquiryId]);
 					await client.query("INSERT INTO enquiry_activity(enquiry_id,action,details) VALUES($1,'appointment_requested',$2)", [enquiryId, JSON.stringify({ window_id: windowId, starts_at: visitWindow.rows[0].starts_at, ends_at: visitWindow.rows[0].ends_at })]);
@@ -127,6 +127,36 @@ export async function action({ request }: ActionFunctionArgs) {
 					return Response.json({ success: true, status: 'requested' }, { headers: noStore });
 				} catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
 			} catch { return authError(503, 'Could not request this visit window. Please try again.'); }
+		}
+		if (url.pathname.endsWith('/customer/appointment-change')) {
+			try {
+				const { user } = await getCustomerSession(request);
+				if (!user) return authError(401, 'Sign in to request an appointment change.');
+				const enquiryId = typeof body.enquiryId === 'string' ? body.enquiryId : '';
+				const kind = body.kind;
+				const windowId = typeof body.windowId === 'string' ? body.windowId : null;
+				const note = typeof body.note === 'string' ? body.note.trim() : '';
+				const validUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+				if (!validUuid(enquiryId) || !['cancel', 'reschedule'].includes(String(kind)) || note.length > 500 || kind === 'reschedule' && (!windowId || !validUuid(windowId)) || kind === 'cancel' && windowId) return authError(400, 'Choose a valid cancellation or replacement visit request.');
+				const client = await pool.connect();
+				try {
+					await client.query('BEGIN');
+					const enquiry = await client.query("SELECT e.id,e.appointment_window_id FROM enquiries e JOIN appointment_windows current_window ON current_window.id=e.appointment_window_id WHERE e.id=$1 AND e.customer_id=$2 AND e.quote_status='accepted' AND e.appointment_status='confirmed' AND current_window.starts_at>NOW() AND e.status NOT IN ('completed','closed') AND e.appointment_change_kind IS NULL FOR UPDATE OF e", [enquiryId, user.id]);
+					if (!enquiry.rowCount) { await client.query('ROLLBACK'); return authError(409, 'A future confirmed visit is required, and only one change request may be open at a time.'); }
+					let changeWindow = null as { starts_at: Date; ends_at: Date; capacity: number } | null;
+					if (kind === 'reschedule') {
+						const slot = await client.query('SELECT starts_at,ends_at,capacity FROM appointment_windows WHERE id=$1 AND is_active AND starts_at>NOW() FOR UPDATE', [windowId]);
+						if (!slot.rowCount) { await client.query('ROLLBACK'); return authError(409, 'That replacement window is no longer available. Refresh the list.'); }
+						const reserved = await client.query("SELECT COUNT(DISTINCT id)::int count FROM enquiries WHERE ((appointment_window_id=$1 AND appointment_status IN ('requested','confirmed')) OR (appointment_change_window_id=$1 AND appointment_change_kind='reschedule')) AND id<>$2", [windowId, enquiryId]);
+						if (reserved.rows[0].count >= slot.rows[0].capacity) { await client.query('ROLLBACK'); return authError(409, 'That replacement window just filled. Choose another.'); }
+						changeWindow = slot.rows[0];
+					}
+					await client.query('UPDATE enquiries SET appointment_change_kind=$1,appointment_change_window_id=$2,appointment_change_note=$3,appointment_change_requested_at=NOW() WHERE id=$4', [kind, windowId, note || null, enquiryId]);
+					await client.query('INSERT INTO enquiry_activity(enquiry_id,action,details) VALUES($1,$2,$3)', [enquiryId, `appointment_${kind}_requested`, JSON.stringify({ window_id: windowId, starts_at: changeWindow?.starts_at ?? null, ends_at: changeWindow?.ends_at ?? null, note: note || null })]);
+					await client.query('COMMIT');
+					return Response.json({ success: true, kind, starts_at: changeWindow?.starts_at ?? null, ends_at: changeWindow?.ends_at ?? null }, { headers: noStore });
+				} catch (error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
+			} catch { return authError(503, 'Could not request this appointment change. Please try again.'); }
 		}
 		if (!await loginLimiter(`customer:${ip}`)) return authError(429, 'Too many attempts. Please wait and try again.');
 		const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -178,7 +208,7 @@ export async function action({ request }: ActionFunctionArgs) {
 			const user = res.rows[0];
 			const passwordMatches = user ? await argon2.verify(user.password_hash, password).catch(() => false) : false;
 
-			if (!user || !isAdminRole(user.role) || !passwordMatches || !user.is_active) {
+			if (!user || (!isAdminRole(user.role) && user.role !== 'technician') || !passwordMatches || !user.is_active) {
 				return authError(401, 'Invalid email or password.');
 			}
 

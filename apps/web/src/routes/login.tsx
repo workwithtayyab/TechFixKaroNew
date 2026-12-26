@@ -12,7 +12,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const origin = new URL(request.url).origin;
 	const res = await fetch(`${origin}/api/auth`, { headers: request.headers });
 	if (res.ok) {
-		throw redirect('/admin');
+		const { user } = await res.json();
+		throw redirect(user?.role === 'technician' ? '/staff' : '/admin');
 	}
 	return null;
 }
@@ -46,7 +47,8 @@ export default function LoginPage() {
 				credentials: 'same-origin',
 			});
 			if (res.ok) {
-				navigate('/admin');
+				const data = await res.json();
+				navigate(data.user?.role === 'technician' ? '/staff' : '/admin');
 			} else if (res.status === 401) {
 				const data = await res.json().catch(() => ({}));
 				const msg = typeof data.error === 'string' ? data.error : 'Invalid email or password.';
